@@ -2,7 +2,7 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { LogOut, Plus, Trash2, Save, ExternalLink } from "lucide-react";
+import { CalendarDays, Menu, TicketPercent, X, LogOut, Plus, Trash2, Save, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -67,39 +67,87 @@ function MasukGgs() {
   );
 }
 
+const MENU = [
+  { id: "jadwal", label: "Jadwal karyawan", info: "Hari masuk, jam kerja, dan tanggal libur tiap karyawan.", Icon: CalendarDays },
+  { id: "diskon", label: "Diskon", info: "Promo yang tampil di beranda dan halaman diskon.", Icon: TicketPercent },
+] as const;
+type MenuId = (typeof MENU)[number]["id"];
+
 function EditorGgs() {
   const router = useRouter();
   const muat = useServerFn(muatCmsGgs);
   const keluar = useServerFn(keluarAdminGgs);
-  const [tab, setTab] = useState<"jadwal" | "diskon">("jadwal");
+  const [tab, setTab] = useState<MenuId>("jadwal");
+  const [open, setOpen] = useState(false);
   const q = useQuery({ queryKey: ["ggs-cms"], queryFn: () => muat() });
   async function logout() { await keluar(); await router.invalidate(); }
   const row = (key: string) => q.data?.find((r) => r.key === key);
+  const aktif = MENU.find((m) => m.id === tab) ?? MENU[0];
+  const item = "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium transition-colors";
   return (
-    <main className="min-h-dvh bg-[#f6efe6] px-4 py-6 text-[#2b2118] sm:px-8">
-      <div className="mx-auto max-w-4xl">
-        <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold">Admin GGS Hair Studio</h1>
-          <div className="flex gap-2">
-            <Button asChild variant="outline" size="sm"><a href="/ggs-hair-studio/">Lihat web <ExternalLink /></a></Button>
-            <Button variant="outline" size="sm" onClick={logout}>Keluar <LogOut /></Button>
+    <div className="flex min-h-dvh bg-[#f5f1e9] text-[#2b2118]">
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-label={open ? "Tutup menu" : "Buka menu"} aria-expanded={open}
+        className="fixed left-3 top-3 z-50 grid size-10 place-items-center rounded-xl border border-[#dfd4c4] bg-[#f9f5ee] text-[#46362a] shadow-sm lg:hidden">
+        {open ? <X size={18} /> : <Menu size={18} />}
+      </button>
+      {open && <button type="button" onClick={() => setOpen(false)} aria-label="Tutup menu" className="fixed inset-0 z-40 bg-[#201811]/45 lg:hidden" />}
+      <aside data-testid="ggs-admin-sidebar"
+        className={`fixed inset-y-0 left-0 z-40 flex w-[264px] flex-col bg-[#2b2118] transition-transform duration-200 lg:sticky lg:top-0 lg:z-10 lg:h-dvh lg:shrink-0 lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
+        <div className="flex items-center gap-3 border-b border-white/10 px-5 py-5">
+          <img src="/ggs-hair-studio/ggs-logo-192.png" alt="" width={40} height={40} className="size-10 rounded-full bg-[#f2e5d2] object-contain" />
+          <div>
+            <p className="text-[15px] font-bold tracking-tight text-[#fffaf3]">GGS <span className="text-[#d8b982]">HAIR STUDIO</span></p>
+            <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[.2em] text-[#c9b9a6]">Admin CMS</p>
           </div>
-        </header>
-        <div className="mb-5 inline-flex rounded-full bg-white p-1" role="tablist">
-          {(["jadwal", "diskon"] as const).map((t) => (
-            <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-              className={`rounded-full px-5 py-2 text-sm font-semibold ${tab === t ? "bg-[#2b2118] text-white" : "text-[#6b5a4a]"}`}>
-              {t === "jadwal" ? "Jadwal karyawan" : "Diskon"}
-            </button>
-          ))}
         </div>
-        {q.isLoading ? <p>Memuat…</p> : q.isError ? <p role="alert">Data belum bisa dimuat. Muat ulang halaman.</p> : tab === "jadwal" ? (
-          <EditorJadwal awal={row("jadwal") ? (JSON.parse(row("jadwal")!.data) as Jadwal) : (bawaanJadwal as Jadwal)} />
-        ) : (
-          <EditorDiskon awal={row("diskon") ? (JSON.parse(row("diskon")!.data) as Diskon[]) : (bawaanDiskon as Diskon[])} />
-        )}
-      </div>
-    </main>
+        <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5" aria-label="Menu admin GGS">
+          <section>
+            <p className="mb-2 px-3 text-[10px] font-bold tracking-[.2em] text-[#a99680]">KELOLA</p>
+            <div className="space-y-0.5">
+              {MENU.map(({ id, label, Icon }) => {
+                const on = tab === id;
+                return (
+                  <button key={id} type="button" aria-current={on ? "page" : undefined} onClick={() => { setTab(id); setOpen(false); }}
+                    className={`${item} ${on ? "bg-[#d9bd91] text-[#3b2b1d] shadow-sm" : "text-[#d7cbbc] hover:bg-white/10 hover:text-white"}`}>
+                    <Icon size={16} strokeWidth={on ? 2.4 : 1.8} /><span className="flex-1">{label}</span>
+                    {on && <span className="size-1.5 rounded-full bg-[#775133]" />}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+          <section>
+            <p className="mb-2 px-3 text-[10px] font-bold tracking-[.2em] text-[#a99680]">WEB</p>
+            <a href="/ggs-hair-studio/" className={`${item} text-[#d7cbbc] hover:bg-white/10 hover:text-white`}>
+              <ExternalLink size={16} strokeWidth={1.8} /><span className="flex-1">Lihat web GGS</span>
+            </a>
+          </section>
+        </nav>
+        <div className="border-t border-white/10 p-3">
+          <div className="mb-2 flex items-center gap-3 rounded-lg bg-white/5 px-3 py-2.5">
+            <div className="grid size-8 place-items-center rounded-full bg-[#8a5a2b] text-[11px] font-bold text-white">A</div>
+            <div className="min-w-0 flex-1"><p className="truncate text-xs font-semibold text-white">Admin GGS</p><p className="text-[10px] text-[#b5a48e]">Sesi aktif 12 jam</p></div>
+            <span className="size-2 rounded-full bg-[#8cc6a2]" />
+          </div>
+          <button type="button" onClick={logout} className={`${item} text-[#d6c6b4] hover:bg-[#533b31] hover:text-white`}><LogOut size={16} /> Keluar</button>
+        </div>
+      </aside>
+      <main className="min-w-0 flex-1">
+        <div className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-[#e4d9c9] bg-[#f5f1e9]/95 pl-16 pr-4 text-xs lg:px-8">
+          <span className="text-[#a28b70]">GGS Hair Studio</span><span className="text-[#c5b8a7]">/</span>
+          <span className="truncate font-semibold text-[#564535]">{aktif.label}</span>
+        </div>
+        <div className="mx-auto max-w-4xl px-4 py-6 lg:px-8">
+          <h1 className="text-2xl font-semibold">{aktif.label}</h1>
+          <p className="mb-5 mt-1 text-sm text-[#6b5a4a]">{aktif.info}</p>
+          {q.isLoading ? <p>Memuat…</p> : q.isError ? <p role="alert">Data belum bisa dimuat. Muat ulang halaman.</p> : tab === "jadwal" ? (
+            <EditorJadwal awal={row("jadwal") ? (JSON.parse(row("jadwal")!.data) as Jadwal) : (bawaanJadwal as Jadwal)} />
+          ) : (
+            <EditorDiskon awal={row("diskon") ? (JSON.parse(row("diskon")!.data) as Diskon[]) : (bawaanDiskon as Diskon[])} />
+          )}
+        </div>
+      </main>
+    </div>
   );
 }
 

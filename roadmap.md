@@ -144,3 +144,5 @@
 - [x] Sambungkan web GGS ke jadwal dan diskon yang disimpan admin
 - [x] Pindahkan login admin ke dalam web GGS sendiri (bukan di web Nempo)
 - [x] Uji login, simpan jadwal dan diskon, lalu tampil di web GGS
+- [x] Tombol login admin di bagian atas web GGS
+- [x] Rapikan admin GGS dengan menu di sisi kiri seperti admin Nempo

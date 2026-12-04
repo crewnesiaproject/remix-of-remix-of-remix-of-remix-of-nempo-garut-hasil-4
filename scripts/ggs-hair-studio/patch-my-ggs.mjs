@@ -18,7 +18,8 @@ edit("App.tsx", [
   [tab, ""],
   [
     `          <Link\n            className="clearer-header-icon-button"\n            href="/my-ggs"\n            aria-label="Akun saya"\n            title="Akun saya"\n            data-testid="link-header-account"\n          ><UserRound size={19} strokeWidth={1.8} /></Link>\n`,
-    "",
+    // Owner request: the header keeps one login button, for the GGS admin (a full page load, outside this app).
+    `          <a\n            className="clearer-header-icon-button"\n            href="/ggs-hair-studio/admin"\n            aria-label="Login admin"\n            title="Login admin"\n            data-testid="link-header-admin"\n          ><UserRound size={19} strokeWidth={1.8} /></a>\n`,
   ],
   [
     `  if (location.startsWith('/sign-in')) return <AccountAuthPage mode="in" />;\n  if (location.startsWith('/sign-up')) return <AccountAuthPage mode="up" />;`,
