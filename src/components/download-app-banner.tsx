@@ -1,11 +1,30 @@
-import { Download, LoaderCircle, PlusSquare, Share, EllipsisVertical, Monitor, Smartphone, ArrowDownToLine } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Download, LoaderCircle, PlusSquare, Share, EllipsisVertical, Monitor, Smartphone, ArrowDownToLine, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { isIos, useInstallApp } from "@/lib/install-app";
+import { BANNER_DISMISS_KEY, isBannerSnoozed, isIos, useInstallApp } from "@/lib/install-app";
 
 export function DownloadAppBanner() {
   const { ready, installed, canPrompt, installing, install, guideOpen, setGuideOpen } = useInstallApp();
-  if (!ready || installed) return null;
+  // Starts hidden so the server and the first client paint agree; the effect
+  // below reveals the banner only when it has not been closed recently.
+  const [snoozed, setSnoozed] = useState(true);
+
+  useEffect(() => {
+    let dismissedAt: number | null = null;
+    try {
+      const raw = localStorage.getItem(BANNER_DISMISS_KEY);
+      dismissedAt = raw ? Number(raw) : null;
+    } catch { /* storage blocked: still show */ }
+    setSnoozed(isBannerSnoozed(dismissedAt, Date.now()));
+  }, []);
+
+  const dismiss = () => {
+    setSnoozed(true);
+    try { localStorage.setItem(BANNER_DISMISS_KEY, String(Date.now())); } catch { /* ignore */ }
+  };
+
+  if (!ready || installed || snoozed) return null;
   const ios = isIos();
   const steps = ios
     ? [
@@ -21,6 +40,14 @@ export function DownloadAppBanner() {
   return (
     <>
       <div role="region" aria-label="Download aplikasi Nempo" className="install-app-banner mx-auto mb-2 flex max-w-md items-center gap-3 rounded-lg p-3 md:max-w-xl">
+        <button
+          type="button"
+          onClick={dismiss}
+          aria-label="Tutup"
+          className="flex size-7 shrink-0 items-center justify-center rounded-full install-app-banner-muted transition-colors hover:bg-secondary"
+        >
+          <X className="size-4" strokeWidth={2.25} />
+        </button>
         <img src="/favicon-192.png?v=3" alt="" className="size-11 shrink-0 rounded-lg border border-border bg-background object-contain p-1" />
         <div className="min-w-0 flex-1">
           <p className="install-app-banner-title text-sm font-bold">Aplikasi Nempo.id</p>
