@@ -1,7 +1,7 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useState, type CSSProperties, type FormEvent } from "react";
 import { Calculator, CalendarDays, Menu, TicketPercent, X, LogOut, Plus, Trash2, Save, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -68,9 +68,10 @@ function MasukGgs() {
   );
 }
 
-const STUDIO: { id: Studio; label: string; nama: string }[] = [
-  { id: "pria", label: "Cowok", nama: "GGS Barber" },
-  { id: "wanita", label: "Cewek", nama: "GGS Beauty" },
+// One colour per studio so the admin always sees which side is open: Cowok black, Cewek pink.
+const STUDIO: { id: Studio; label: string; nama: string; aksen: string; aksenTua: string; lembut: string }[] = [
+  { id: "pria", label: "Cowok", nama: "GGS Barber", aksen: "#111111", aksenTua: "#333333", lembut: "#ececec" },
+  { id: "wanita", label: "Cewek", nama: "GGS Beauty", aksen: "#d81b72", aksenTua: "#b0145c", lembut: "#fde4ef" },
 ];
 
 const MENU = [
@@ -86,6 +87,7 @@ function EditorGgs() {
   const keluar = useServerFn(keluarAdminGgs);
   const [tab, setTab] = useState<MenuId>("kasir");
   const [studio, setStudio] = useState<Studio>("pria");
+  const warna = STUDIO.find((t) => t.id === studio) ?? STUDIO[0]!;
   const [open, setOpen] = useState(false); // phone and tablet drawer
   const [sembunyi, setSembunyi] = useState(false); // wide screens: sidebar tucked away for more room
   const toggleMenu = () => (window.matchMedia("(min-width: 1024px)").matches ? setSembunyi((v) => !v) : setOpen((v) => !v));
@@ -139,7 +141,9 @@ function EditorGgs() {
           <button type="button" onClick={logout} className={`${item} text-[#d6c6b4] hover:bg-[#533b31] hover:text-white`}><LogOut size={16} /> Keluar</button>
         </div>
       </aside>
-      <main className="min-w-0 flex-1">
+      <main className="min-w-0 flex-1" data-studio={studio}
+        style={{ "--ggs-aksen": warna.aksen, "--ggs-aksen-tua": warna.aksenTua, "--ggs-aksen-lembut": warna.lembut } as CSSProperties}>
+        <div className="h-1.5 bg-(--ggs-aksen)" aria-hidden="true" />
         <div className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-[#e4d9c9] bg-[#f5f1e9]/95 px-4 text-xs lg:px-8">
           <button type="button" onClick={toggleMenu} aria-label="Buka atau tutup menu" data-testid="ggs-admin-menu-toggle"
             className="mr-2 grid size-10 shrink-0 place-items-center rounded-xl border border-[#dfd4c4] bg-[#f9f5ee] text-[#46362a] shadow-sm">
@@ -148,14 +152,16 @@ function EditorGgs() {
           <span className="text-[#a28b70]">GGS Hair Studio</span><span className="text-[#c5b8a7]">/</span>
           <span className="truncate font-semibold text-[#564535]">{aktif.label}</span>
         </div>
-        <div className="mx-auto max-w-5xl px-4 py-6 lg:px-8">
+        <div className={`mx-auto px-4 py-6 lg:px-8 ${tab === "kasir" ? "max-w-[1760px]" : "max-w-5xl"}`}>
           <h1 className="text-2xl font-semibold">{aktif.label}</h1>
           <p className="mt-1 text-sm text-[#6b5a4a]">{aktif.info}</p>
-          <div className="my-5 inline-flex rounded-full bg-white p-1" role="tablist" aria-label="Studio">
+          <div className="my-5 inline-flex gap-1 rounded-full bg-white p-1" role="tablist" aria-label="Studio">
             {STUDIO.map((t) => (
-              <button key={t.id} type="button" role="tab" aria-selected={studio === t.id} onClick={() => setStudio(t.id)}
-                className={`rounded-full px-5 py-2 text-sm font-semibold ${studio === t.id ? "bg-[#2b2118] text-white" : "text-[#6b5a4a]"}`}>
-                {t.label}<span className="hidden font-normal opacity-70 sm:inline"> · {t.nama}</span>
+              <button key={t.id} type="button" role="tab" aria-selected={studio === t.id} onClick={() => setStudio(t.id)} data-testid={`ggs-admin-studio-${t.id}`}
+                style={studio === t.id ? { backgroundColor: t.aksen, color: "#fff" } : { color: t.aksen }}
+                className="inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold">
+                <span className="size-2.5 rounded-full" style={{ backgroundColor: studio === t.id ? "#fff" : t.aksen }} aria-hidden="true" />
+                <span>{t.label}<span className="hidden font-normal opacity-80 sm:inline"> · {t.nama}</span></span>
               </button>
             ))}
           </div>
@@ -209,7 +215,7 @@ function EditorJadwal({ awal, studio }: { awal: Jadwal; studio: Studio }) {
       <p className="mb-4 text-sm text-[#6b5a4a]">Centang hari masuk tiap karyawan, isi jam kerja, dan tambahkan tanggal libur khusus (cuti, sakit, hari besar).</p>
       {TEAM_GROUPS.filter((g) => g.id === studio).map((g) => (
         <div key={g.id} className="mb-6">
-          <h2 className="mb-2 text-lg font-semibold">{g.label}</h2>
+          <h2 className="mb-2 text-lg font-semibold text-(--ggs-aksen)">{g.label}</h2>
           <div className="space-y-3">
             {g.members.map((m) => {
               const st = staf(m.id);
@@ -274,7 +280,7 @@ function EditorDiskon({ awal, studio }: { awal: Diskon[]; studio: Studio }) {
       <div className="space-y-3">
         {!list.some((d) => d.audience === studio) && <p className="text-sm text-[#8a7b6c]">Belum ada diskon untuk studio ini.</p>}
         {list.map((d, i) => d.audience !== studio ? null : (
-          <div key={d.id} className="rounded-xl bg-white p-4" data-testid={`admin-diskon-${i}`}>
+          <div key={d.id} className="rounded-xl border-l-4 border-(--ggs-aksen) bg-white p-4" data-testid={`admin-diskon-${i}`}>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="text-sm sm:col-span-2">Nama promo<Input value={d.title} maxLength={80} onChange={(e) => ubah(i, { title: e.target.value })} className="mt-1" /></label>
               <label className="text-sm">Studio

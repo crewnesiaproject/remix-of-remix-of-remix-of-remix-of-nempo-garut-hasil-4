@@ -82,7 +82,7 @@ export function KasirGgs({ studio }: { studio: Studio }) {
 
   return (
     <section>
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_clamp(300px,30vw,440px)]">
         <div className={`${kartu} min-w-0`}>
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#8a7b6c]" aria-hidden="true" />
@@ -93,25 +93,25 @@ export function KasirGgs({ studio }: { studio: Studio }) {
               const on = kategori[studio] === k;
               return (
                 <button key={k || "semua"} type="button" aria-pressed={on} onClick={() => setKategori({ ...kategori, [studio]: k })}
-                  className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold ${on ? "border-[#2b2118] bg-[#2b2118] text-white" : "border-[#d8c9b8] text-[#6b5a4a]"}`}>
+                  className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold ${on ? "border-(--ggs-aksen) bg-(--ggs-aksen) text-white" : "border-[#d8c9b8] text-[#6b5a4a]"}`}>
                   {k || "Semua"}
                 </button>
               );
             })}
           </div>
-          <div className="mt-3 grid max-h-[480px] grid-cols-[minmax(0,1fr)] gap-2 overflow-y-auto pr-1 sm:grid-cols-2" data-testid="kasir-layanan">
+          <div className="mt-3 grid max-h-[480px] grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-2 overflow-y-auto pr-1 lg:max-h-[max(480px,calc(100dvh-21rem))]" data-testid="kasir-layanan">
             {tampil.map((s) => (
               <button key={s.key} type="button" onClick={() => tambah(s)} data-testid={`kasir-layanan-${s.key}`}
-                className="flex items-center gap-3 rounded-lg border border-[#eadfce] px-3 py-2.5 text-left transition-colors hover:border-[#8a5a2b] hover:bg-[#fbf6ee]">
+                className="flex items-center gap-3 rounded-lg border border-[#eadfce] px-3 py-2.5 text-left transition-colors hover:border-(--ggs-aksen) hover:bg-(--ggs-aksen-lembut)">
                 <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{s.name}</span><span className="block truncate text-xs text-[#8a7b6c]">{s.category}</span></span>
-                <span className="shrink-0 text-sm font-semibold text-[#8a5a2b]">{rupiah(s.price)}</span>
+                <span className="shrink-0 text-sm font-semibold text-(--ggs-aksen)">{rupiah(s.price)}</span>
               </button>
             ))}
             {!tampil.length && <p className="text-sm text-[#8a7b6c]">Layanan tidak ditemukan.</p>}
           </div>
         </div>
 
-        <div className={`${kartu} min-w-0 xl:sticky xl:top-20`} data-testid="kasir-pesanan">
+        <div className={`${kartu} min-w-0 lg:sticky lg:top-20`} data-testid="kasir-pesanan">
           <h2 className="text-lg font-semibold">Pesanan</h2>
           {!baris.length && <p className="mt-2 text-sm text-[#8a7b6c]">Tekan layanan di daftar untuk menambahkannya.</p>}
           <ul className="mt-3 space-y-3">
@@ -132,8 +132,8 @@ export function KasirGgs({ studio }: { studio: Studio }) {
               </li>
             ))}
           </ul>
-          <div className="mt-3 flex gap-2">
-            <Input value={lain.name} onChange={(e) => setLain({ ...lain, name: e.target.value })} placeholder="Item lain" aria-label="Nama item lain" maxLength={120} className="h-9 min-w-0 flex-1" />
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Input value={lain.name} onChange={(e) => setLain({ ...lain, name: e.target.value })} placeholder="Item lain" aria-label="Nama item lain" maxLength={120} className="h-9 min-w-32 flex-1" />
             <Input type="number" min={0} value={lain.price} onChange={(e) => setLain({ ...lain, price: e.target.value })} placeholder="Harga" aria-label="Harga item lain" className="h-9 w-24" />
             <Button type="button" variant="outline" size="sm" className="h-9" disabled={!lain.name.trim() || angka(lain.price) <= 0}
               onClick={() => { tambah({ key: `x${lain.name.trim().toLowerCase()}`, name: lain.name.trim(), price: angka(lain.price) }); setLain({ name: "", price: "" }); }}><Plus />Tambah</Button>
@@ -163,10 +163,10 @@ export function KasirGgs({ studio }: { studio: Studio }) {
             )}
           </div>
           <dl className="mt-4 space-y-1 border-t border-[#eadfce] pt-3">
-            <div className="flex items-baseline justify-between"><dt className="text-sm">Total</dt><dd className="text-2xl font-bold" data-testid="kasir-total">{rupiah(total)}</dd></div>
+            <div className="flex items-baseline justify-between"><dt className="text-sm">Total</dt><dd className="text-2xl font-bold text-(--ggs-aksen)" data-testid="kasir-total">{rupiah(total)}</dd></div>
             {bayar === "tunai" && <div className="flex items-baseline justify-between text-sm"><dt>Kembalian</dt><dd className="font-semibold" data-testid="kasir-kembalian">{rupiah(kembalian(total, uang))}</dd></div>}
           </dl>
-          <Button type="button" className="mt-3 h-11 w-full bg-[#2b2118] text-white hover:bg-[#44352a]" disabled={!baris.length || !total || kurang || simpan.isPending} onClick={() => simpan.mutate()}>
+          <Button type="button" className="mt-3 h-11 w-full bg-(--ggs-aksen) text-white hover:bg-(--ggs-aksen-tua)" disabled={!baris.length || !total || kurang || simpan.isPending} onClick={() => simpan.mutate()}>
             {simpan.isPending ? "Menyimpan…" : "Simpan transaksi"}
           </Button>
           {kurang && !!baris.length && <p className="mt-2 text-xs text-[#8a7b6c]">Isi uang diterima minimal sebesar total.</p>}

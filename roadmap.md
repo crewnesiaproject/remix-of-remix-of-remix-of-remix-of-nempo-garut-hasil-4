@@ -149,3 +149,5 @@
 - [x] Menu Kasir (POS) di admin GGS, transaksi tersimpan dan sinkron antar perangkat
 - [x] Pisahkan tab Cowok dan Cewek di admin GGS (jadwal, diskon, kasir)
 - [x] Menu samping admin GGS bisa dibuka-tutup di semua ukuran layar
+- [x] Admin GGS: warna Cowok hitam, Cewek pink
+- [x] Admin GGS: kasir dilebarkan, dinamis di semua layar
