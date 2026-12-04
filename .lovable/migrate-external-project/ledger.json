@@ -1,0 +1,51 @@
+[
+ {
+  "capability": "code",
+  "source": "github huiop62672/saduli-dance-showcase",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "schema",
+  "source": "database/nempo-database.sql + types.ts reconstruction",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "records",
+  "source": "old database (dump says 0 rows except MusiComedy Night)",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "optional: owner supplies CSV if real rows exist"
+ },
+ {
+  "capability": "auth identities",
+  "source": "old auth (dump says 0 accounts)",
+  "outcome": "migrate",
+  "status": "pending",
+  "next_action": "admins sign up again; add email to admin_allowlist"
+ },
+ {
+  "capability": "storage",
+  "source": "4 buckets",
+  "outcome": "migrate",
+  "status": "partial",
+  "next_action": "buckets created; old file bytes not transferred"
+ },
+ {
+  "capability": "ai",
+  "source": "Lovable AI gateway",
+  "outcome": "preserve",
+  "status": "unverified",
+  "next_action": "none"
+ },
+ {
+  "capability": "public endpoints",
+  "source": "src/routes/api/*",
+  "outcome": "preserve",
+  "status": "copied",
+  "next_action": "none"
+ }
+]
