@@ -132,3 +132,10 @@
 ## Promo GGS Desember 2026
 - [x] Masukkan tiga promo malam Minggu dan promo dari foto sampai 31 Desember 2026
 - [x] Uji harga, jadwal, tampilan promo, dan formulir pemesanannya
+
+## Menu GGS: Jadwal Karyawan
+- [x] Ganti menu Produk menjadi Jadwal yang membuka halaman jadwal karyawan
+- [x] Tampilkan status masuk/libur tiap karyawan beserta jam kosong yang bisa dipesan
+- [x] Uji halaman jadwal, pemesanan lewat WhatsApp, dan tampilan ponsel
+- [x] Tampilkan ringkasan jadwal karyawan hari ini di beranda GGS
+- [x] Rapikan jarak web GGS supaya presisi seperti Nempo, dan perbaiki warna label jadwal yang kurang terbaca

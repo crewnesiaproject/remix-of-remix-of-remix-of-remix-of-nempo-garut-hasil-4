@@ -5,7 +5,10 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 SRC="${GGS_SRC:-/tmp/ggs}"
-if [ ! -f "$SRC/artifacts/ggs-visit/package.json" ]; then
+# A previous build leaves this tree patched; without a git checkout there is nothing to restore,
+# so a tree that already carries the owner's menu names is replaced by a fresh clone.
+if [ ! -f "$SRC/artifacts/ggs-visit/package.json" ] || ! grep -q "label: 'Voucher'" "$SRC/artifacts/ggs-visit/src/App.tsx" 2>/dev/null; then
+  rm -rf "$SRC"
   git clone --depth 1 https://github.com/nempocreative/GGS-Hair-Studio-36 "$SRC"
 fi
 cd "$SRC"
@@ -29,6 +32,7 @@ node "$HERE/patch-tab-diskon.mjs" "$APP"
 node "$HERE/patch-tab-home-service.mjs" "$APP"
 node "$HERE/patch-nail-art-video.mjs" "$APP"
 node "$HERE/patch-order-form.mjs" "$APP"
+node "$HERE/patch-jadwal.mjs" "$APP"
 # AI service photos (Indonesian faces) matched to each price list row by pricelist-services.ts.
 cp "$HERE"/pricelist-photos/*.jpg "$APP/public/"
 cd "$APP"

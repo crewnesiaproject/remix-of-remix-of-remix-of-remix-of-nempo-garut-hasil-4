@@ -94,7 +94,7 @@ const c = fs.readFileSync(css, "utf8");
 if (!c.includes(marker)) fs.writeFileSync(css, c + `
 ${marker}
 .ggs-deals { --deal-bg: #f3ebe0; --deal-paper: #fffaf3; --deal-ink: #2d2520; --deal-line: #c9b9a2; background: var(--deal-bg); padding: 56px var(--ggs-gutter, 20px); }
-.ggs-deals__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; max-width: 1260px; margin: 0 auto 26px; }
+.ggs-deals__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; max-width: 1260px; margin: 0 auto 18px; }
 .ggs-deals__head-text { min-width: 0; }
 .ggs-deals__head h2 { margin: 6px 0 10px; color: var(--deal-ink); font: 500 clamp(34px, 5vw, 52px)/1 'Cormorant Garamond', serif; }
 .ggs-deals__head h2 em { color: var(--clearer-accent, #b0466a); }

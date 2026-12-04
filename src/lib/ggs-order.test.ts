@@ -67,4 +67,18 @@ describe('GGS order form → WhatsApp message', () => {
     expect(prepareOrder(order, fill(order, { item: '' }), today).ok).toBe(false);
     expect(prepareOrder(order, fill(order, { item: 'Keramas', name: '' }), today).ok).toBe(false);
   });
+
+  it('a schedule tap opens the form with the employee, day and hour already filled in', () => {
+    const order: GgsOrder = { kind: 'layanan', studio: 'pria', staffId: 'barber-1', date: '2026-12-05', time: '14:00', source: 'Jadwal Karyawan' };
+    const fields = { ...emptyOrderFields(order), name: 'Nana', phone: '081234567890', item: 'Potong rambut' };
+    expect(fields.date).toBe('2026-12-05');
+    expect(fields.time).toBe('14:00');
+    expect(fields.staffId).toBe('barber-1');
+    const r = prepareOrder(order, fields, today);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.number).toBe('6281333359200');
+    for (const part of ['• Staf pilihan: Sandi (Barberman)', '• Hari/tanggal: Sabtu, 5 Desember 2026', '• Jam: 14.00 WIB', '_Dikirim dari web GGS · Jadwal Karyawan_']) {
+      expect(r.text).toContain(part);
+    }
+  });
 });

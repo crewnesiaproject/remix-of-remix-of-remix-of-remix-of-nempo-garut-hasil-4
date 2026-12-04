@@ -18,6 +18,9 @@ export type GgsOrder = {
   /** Products: unit price used for the estimated total. */
   unitPrice?: number;
   staffId?: string;
+  /** Schedule taps: the day and hour are already picked, so the form opens filled in. */
+  date?: string;
+  time?: string;
   /** Home Service requests: the visit is at the customer's address. */
   homeService?: boolean;
   /** General requests (e.g. Home Service) may go to either studio. */
@@ -56,8 +59,8 @@ export const emptyOrderFields = (order: GgsOrder): GgsOrderFields => ({
   phone: '',
   item: order.item ?? '',
   staffId: order.staffId ?? 'any',
-  date: '',
-  time: '',
+  date: order.date ?? '',
+  time: order.time ?? '',
   place: order.homeService ? 'rumah' : 'studio',
   address: '',
   quantity: 1,
