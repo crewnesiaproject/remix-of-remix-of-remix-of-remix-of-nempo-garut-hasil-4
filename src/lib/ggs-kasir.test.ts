@@ -59,7 +59,7 @@ describe("GGS transaction register", () => {
   it("validates a complete edit, including its timestamp and the existing cash rule", () => {
     const input = { id: edited.id, createdAt: edited.createdAt, sale: { ...edited, note: edited.note } };
     expect(ggsSaleEditSchema.safeParse(input).success).toBe(true);
-    expect(ggsSaleEditSchema.safeParse({ ...input, sale: { ...edited.sale, paid: 50000 } }).success).toBe(false);
+    expect(ggsSaleEditSchema.safeParse({ ...input, sale: { studio: edited.studio, customer: edited.customer, staffId: edited.staffId, items: edited.items, total: edited.total, paid: 50000, payment: edited.payment, note: edited.note, discountId: edited.discountId } }).success).toBe(false);
     expect(ggsSaleEditSchema.safeParse({ ...input, createdAt: "bukan tanggal" }).success).toBe(false);
   });
   it("keeps Jakarta dates editable and exports all details as spreadsheet-safe CSV", () => {
