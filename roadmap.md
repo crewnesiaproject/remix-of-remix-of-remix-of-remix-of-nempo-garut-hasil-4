@@ -153,3 +153,5 @@
 - [x] Admin GGS: kasir dilebarkan, dinamis di semua layar
 - [x] Admin GGS: dashboard transaksi (omzet, grafik, layanan terlaris, Cowok vs Cewek)
 - [x] Kaitkan pengambilan diskon ke admin CMS GGS agar bisa diklik dan tercatat
+- [ ] Menu Transaksi: lihat semua transaksi, cari/filter, edit lengkap dan keterangan, hapus permanen, unduh CSV
+- [ ] Edit tanggal dan jam transaksi agar data lama bisa dimasukkan sesuai waktu aslinya

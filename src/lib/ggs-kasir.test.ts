@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dashboardPenjualan, diskonUntukPenjualan, ggsSaleSchema, kembalian, periodeDashboard, rentangHariJakarta, ringkasanPenjualan, totalPenjualan, type GgsSale } from "./ggs-kasir";
+import { gabungWaktuJakarta, ggsSaleEditSchema, transaksiKeCsv, waktuTransaksiJakarta } from "./ggs-transaksi";
 
 const sale = { studio: "pria" as const, customer: "", staffId: "barber-1", note: "", items: [{ name: "Potong", price: 25000, qty: 2 }, { name: "Cuci", price: 10000, qty: 1 }] };
 
@@ -46,6 +47,28 @@ describe("GGS cashier discounts", () => {
     const mulai = { ...promo, id: "desember-creambath", title: "Creambath", promoPrice: 80000, priceFrom: true, weekdays: [] };
     expect(diskonUntukPenjualan([mulai], mulai.id, "wanita", [{ name: "Creambath", price: 100000, qty: 1 }], "2026-12-05")?.id).toBe(mulai.id);
     expect(diskonUntukPenjualan([mulai], mulai.id, "wanita", [{ name: "Creambath", price: 70000, qty: 1 }], "2026-12-05")).toBeUndefined();
+  });
+});
+
+describe("GGS transaction register", () => {
+  const edited: GgsSale = {
+    id: "9d08e1ce-f42d-4f6f-a4a9-c8e9398c07a3", createdAt: "2026-12-04T17:30:00.000Z", studio: "wanita",
+    customer: "Sinta", staffId: "beauty-1", items: [{ name: "Creambath", price: 80000, qty: 1 }],
+    total: 80000, paid: 100000, payment: "tunai", note: "Datang kembali Sabtu", discountId: "desember-creambath",
+  };
+  it("validates a complete edit, including its timestamp and the existing cash rule", () => {
+    const input = { id: edited.id, createdAt: edited.createdAt, sale: { ...edited, note: edited.note } };
+    expect(ggsSaleEditSchema.safeParse(input).success).toBe(true);
+    expect(ggsSaleEditSchema.safeParse({ ...input, sale: { ...edited.sale, paid: 50000 } }).success).toBe(false);
+    expect(ggsSaleEditSchema.safeParse({ ...input, createdAt: "bukan tanggal" }).success).toBe(false);
+  });
+  it("keeps Jakarta dates editable and exports all details as spreadsheet-safe CSV", () => {
+    expect(waktuTransaksiJakarta(edited.createdAt)).toEqual({ date: "2026-12-05", time: "00:30" });
+    expect(gabungWaktuJakarta("2026-12-05", "00:30")).toBe(edited.createdAt);
+    const csv = transaksiKeCsv([{ ...edited, customer: "=RUMUS", note: 'Catatan "khusus"' }], () => "Ayu");
+    expect(csv).toContain('"2026-12-05";"00:30";"Cewek / GGS Beauty"');
+    expect(csv).toContain('"\'=RUMUS";"Ayu";"Creambath";1;80000;"TUNAI";100000;20000');
+    expect(csv).toContain('"Catatan ""khusus"""');
   });
 });
 
