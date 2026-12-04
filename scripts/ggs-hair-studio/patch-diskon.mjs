@@ -21,7 +21,13 @@ ${anchor}`);
 const fnAnchor = "function HomePage(";
 s = s.replace(fnAnchor, `function HomeDiscounts() {
   const [today, setToday] = useState<string | null>(null);
-  useEffect(() => setToday(jakartaToday()), []);
+  useEffect(() => {
+    const sync = () => setToday(jakartaToday());
+    sync();
+    const timer = window.setInterval(sync, 60000);
+    window.addEventListener('focus', sync);
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', sync); };
+  }, []);
   const list = today ? activeDiscounts(ggsDiscounts as GgsDiscount[], today) : [];
   // The row scrolls by itself (owner request); deps re-arms it once the cards actually mount.
   const dealsRef = useRowAutoplay<HTMLElement>({ rowSelector: ".ggs-deals__row", deps: [list.length] });
@@ -62,7 +68,7 @@ s = s.replace(fnAnchor, `function HomeDiscounts() {
             <span className="ggs-deal__main">
               <span className="ggs-deal__studio">{discountStudio(deal).toUpperCase()}</span>
               <strong className="ggs-deal__title">{deal.title}</strong>
-              <span className="ggs-deal__price">{deal.normalPrice ? <s>{discountPrice(deal.normalPrice)}</s> : <small>Harga promo</small>} <b>{discountPrice(deal.promoPrice)}</b></span>
+              <span className="ggs-deal__price">{deal.normalPrice ? <s>{discountPrice(deal.normalPrice)}</s> : <small>Harga promo</small>} <b>{discountOfferPrice(deal)}</b></span>
               <span className="ggs-deal__terms">{deal.terms}</span>
               <span className="ggs-deal__until">Berlaku s/d {discountEndLabel(deal.end)}</span>
             </span>
@@ -79,7 +85,7 @@ s = s.replace(fnAnchor, `function HomeDiscounts() {
 }
 
 ${fnAnchor}`);
-s = s.replace("import { useQueryClient }", "import ggsDiscounts from './ggs-diskon.json';\nimport { activeDiscounts, discountEndLabel, discountIsPercent, discountPrice, discountStudio, discountWaText, jakartaToday, type GgsDiscount } from './ggs-diskon';\nimport { ROW_AUTOPLAY_PAUSE_EVENT, useRowAutoplay } from './ggs-team-autoplay';\nimport { useQueryClient }");
+s = s.replace("import { useQueryClient }", "import ggsDiscounts from './ggs-diskon.json';\nimport { activeDiscounts, discountEndLabel, discountIsPercent, discountPrice, discountOfferPrice, discountStudio, discountWaText, jakartaToday, type GgsDiscount } from './ggs-diskon';\nimport { ROW_AUTOPLAY_PAUSE_EVENT, useRowAutoplay } from './ggs-team-autoplay';\nimport { useQueryClient }");
 fs.writeFileSync(file, s);
 
 const css = path.join(app, "src/homepage.css");
@@ -123,7 +129,7 @@ ${marker}
 .ggs-deal__until { margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--deal-line); color: #7b6e62; font-size: 11px; font-weight: 600; letter-spacing: .04em; }
 .ggs-deal__stub small { font-size: 9px; font-weight: 700; letter-spacing: .2em; opacity: .85; }
 .ggs-deal__pct { font: 600 38px/1 'Cormorant Garamond', serif; }
-.ggs-deal__pct--word { font-size: 17px; letter-spacing: .03em; }
+.ggs-deal__pct--word { max-width: 100%; padding: 0 8px; font-size: 14px; line-height: 1.25; letter-spacing: 0; text-align: center; overflow-wrap: anywhere; }
 .ggs-deal__cta { margin-top: 6px; padding: 4px 8px; border: 1px solid currentColor; border-radius: 999px; letter-spacing: .12em !important; }
 @media (min-width: 1100px) { .ggs-deals__nav { display: flex; } .ggs-deal { flex-basis: 340px; } }
 @media (max-width: 380px) { .ggs-deal { grid-template-columns: minmax(0, 1fr) 88px; } .ggs-deal__title { font-size: 22px; } .ggs-deal__pct { font-size: 32px; } .ggs-deal__pct--word { font-size: 14px; } }

@@ -7,7 +7,6 @@ import { ALL_CITIES, CITY_OPTIONS, useCityFilter, type CityName } from "@/contex
 import { NEMPO_CONSULT_URL } from "@/lib/contact";
 import { mainNavItems } from "@/data/main-nav-items";
 import { bottomNavItems } from "@/data/bottom-nav-items";
-import { InstallAppBanner } from "@/components/install-app-banner";
 import { GREET_MSG, botReply, type ChatMsg } from "@/data/buddy-chat";
 import { useTeamSession } from "@/lib/team-session";
 
@@ -821,7 +820,6 @@ export function Layout({ children, hideBottomNav, minimalChrome }: { children: R
               padding: `8px 12px ${isAppFrame ? "max(8px, env(safe-area-inset-bottom))" : "max(10px, env(safe-area-inset-bottom))"}`,
             }}
           >
-            <InstallAppBanner />
             <div className="mx-auto flex max-w-md md:max-w-xl items-center justify-around gap-1 rounded-[22px] border border-[#e5edf4] bg-white/95 px-1.5 py-1.5 shadow-[0_10px_28px_rgba(21,48,74,0.14)] backdrop-blur-xl">
               {bottomNavItems.map((item) => {
                 const Icon = item.icon;

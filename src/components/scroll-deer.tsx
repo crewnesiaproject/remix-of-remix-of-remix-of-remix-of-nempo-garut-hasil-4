@@ -530,6 +530,12 @@ function ScrollDeerRunner() {
     const ro = new ResizeObserver(remeasure);
     ro.observe(document.body);
     ro.observe(document.documentElement);
+    // A page swap can keep the same height: detect new content as well as resizing.
+    // Ignore our own dust/heart changes so animation never observes itself.
+    const mo = new MutationObserver((records) => {
+      if (records.some((record) => record.target instanceof Element && !record.target.closest(".scroll-deer, .scroll-deer-hati"))) remeasure();
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
     const cariEl = document.querySelector(".home-search-anchor");
     if (cariEl) ro.observe(cariEl);
     const tunda = [250, 900, 2000, 4500].map((ms) => window.setTimeout(remeasure, ms));
@@ -538,6 +544,7 @@ function ScrollDeerRunner() {
     return () => {
       if (raf) cancelAnimationFrame(raf);
       ro.disconnect();
+      mo.disconnect();
       tunda.forEach((id) => window.clearTimeout(id));
       window.removeEventListener("scroll", wake);
       window.removeEventListener("resize", remeasure);

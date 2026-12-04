@@ -310,7 +310,7 @@ function FormDaftar({ lomba, buka }: { lomba: Lomba; buka: StatusPendaftaran }) 
 /** Selempang Juara 1: desainnya dan contohnya dipakai. Tampil di halaman terbuka maupun Coming Soon. */
 function BlokSelempang() {
   return (
-    <section className="psg26-section lmb-section lmb-garis-atas lmb-batik-latar" aria-labelledby="selempang-duta" data-no-deer>
+    <section className="psg26-section lmb-section lmb-garis-atas lmb-batik-latar" aria-labelledby="selempang-duta">
       <div className="psg26-wrap">
         <p className="psg26-label" data-reveal>Selempang Juara 1</p>
         <h2 className="psg26-title" id="selempang-duta" data-reveal>Selempang Duta Pasar Seni</h2>
@@ -359,7 +359,7 @@ function BlokLomba({ lomba }: { lomba: Lomba }) {
 
   return (
     <div ref={ref}>
-      <section className="lmb-hero" data-no-deer>
+      <section className="lmb-hero">
         <img className="lmb-hero-bg" src="/media/pasar-seni-garut/venue-panggung.jpg" alt="" aria-hidden="true" width={1024} height={1280} />
         <div className="lmb-hero-batik" aria-hidden="true" />
         <div className="lmb-kilau" aria-hidden="true">
@@ -598,7 +598,7 @@ function BlokDutaComingSoon() {
   const ref = useReveal();
   return (
     <div ref={ref}>
-      <section className="lmb-hero lmb-coming-soon" data-no-deer>
+      <section className="lmb-hero lmb-coming-soon">
         <img className="lmb-hero-bg" src="/media/pasar-seni-garut/venue-panggung.jpg" alt="" aria-hidden="true" width={1024} height={1280} />
         <div className="psg26-wrap lmb-hero-inner">
           <div className="lmb-hero-teks">

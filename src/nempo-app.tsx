@@ -18,6 +18,7 @@ import { JingleProvider } from "@/contexts/jingle-context";
 import { JingleMiniPlayer } from "@/components/jingle-mini-player";
 import { ScrollDeer } from "@/components/scroll-deer";
 import { tampilkanRusa } from "@/lib/deer-visibility";
+import { InstallAppBanner } from "@/components/install-app-banner";
 
 const Splash = lazyWithRetry(() => import("@/pages/splash"));
 const Home = lazyWithRetry(() => import("@/pages/home"));
@@ -130,6 +131,7 @@ function Router() {
   return (
     <>
     {tampilkanRusa(location) && <ScrollDeer key={location} />}
+    <InstallAppBanner />
     <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={`${location}#${contentVersion}`}

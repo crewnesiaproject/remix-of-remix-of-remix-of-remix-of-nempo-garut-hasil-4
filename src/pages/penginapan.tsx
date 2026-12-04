@@ -54,7 +54,7 @@ export default function PenginapanPage() {
       <main className="stay-page bg-stay-cream pb-16 text-stay-ink">
         <style>{eoIconCss}</style>
 
-        <section className="stay-hero-bg relative isolate overflow-hidden px-4 pb-3 pt-7 sm:px-6 sm:pt-9" data-no-deer>
+        <section className="stay-hero-bg relative isolate overflow-hidden px-4 pb-3 pt-7 sm:px-6 sm:pt-9">
           <Cloud className="wed-float pointer-events-none absolute left-[7%] top-16 hidden h-9 w-9 text-stay-terracotta/20 sm:block" aria-hidden />
           <Cloud className="wed-float-slow pointer-events-none absolute right-[8%] top-24 hidden h-12 w-12 text-stay-sun/30 sm:block" aria-hidden />
           <MapPin className="wed-wiggle pointer-events-none absolute left-[14%] top-40 hidden h-6 w-6 text-stay-forest/30 sm:block" aria-hidden />
@@ -91,7 +91,7 @@ export default function PenginapanPage() {
           </div>
         </div>
 
-        <section className="mx-auto max-w-5xl px-6 pt-10" data-no-deer>
+        <section className="mx-auto max-w-5xl px-6 pt-10">
           <Reveal>
             <div className="grid grid-cols-3 divide-x divide-stay-ink/10 rounded-3xl border-2 border-dashed border-stay-terracotta/25 bg-card py-5 shadow-xl shadow-stay-ink/10">
               {promises.map((item) => (
@@ -105,7 +105,7 @@ export default function PenginapanPage() {
           </Reveal>
         </section>
 
-        <section id="pilihan-penginapan" className="mx-auto max-w-5xl scroll-mt-24 px-6 py-12" data-no-deer>
+        <section id="pilihan-penginapan" className="mx-auto max-w-5xl scroll-mt-24 px-6 py-12">
           <Reveal><SectionHead eyebrow="Pilihan Menginap" title="Mau menginap di mana?" note="pilih yang paling cocok" /></Reveal>
           <div className="grid gap-4 sm:grid-cols-3">
             {jenisPenginapan.map((item, index) => {
@@ -130,7 +130,7 @@ export default function PenginapanPage() {
           </div>
         </section>
 
-        <section className="bg-stay-sand/45 px-6 py-12" data-no-deer>
+        <section className="bg-stay-sand/45 px-6 py-12">
           <div className="mx-auto max-w-5xl">
             <Reveal><SectionHead eyebrow="Cara Konsultasi" title="Tiga langkah, tanpa ribet" note="ceritakan saja dulu" /></Reveal>
             <div className="grid gap-3 sm:grid-cols-3">
@@ -150,7 +150,7 @@ export default function PenginapanPage() {
           </div>
         </section>
 
-        <section id="konsultasi-penginapan" className="scroll-mt-24 bg-stay-forest px-5 py-12 text-primary-foreground" data-no-deer>
+        <section id="konsultasi-penginapan" className="scroll-mt-24 bg-stay-forest px-5 py-12 text-primary-foreground">
           <div className="mx-auto grid max-w-5xl gap-8 md:grid-cols-[.9fr_1.1fr] md:items-center">
             <div>
               <p className={`${hand} text-2xl text-stay-sun`}>siap cari tempat singgah?</p>
@@ -163,7 +163,7 @@ export default function PenginapanPage() {
               </ul>
             </div>
 
-            <form className="grid min-w-0 gap-4 rounded-3xl border-2 border-dashed border-primary-foreground/25 bg-card p-5 text-foreground shadow-2xl shadow-stay-ink/20 sm:p-6" onSubmit={(event) => {
+            <form data-no-deer className="grid min-w-0 gap-4 rounded-3xl border-2 border-dashed border-primary-foreground/25 bg-card p-5 text-foreground shadow-2xl shadow-stay-ink/20 sm:p-6" onSubmit={(event) => {
               event.preventDefault();
               window.open(penginapanWaUrl(jenis, tanggal, tamu, catatan), "_blank", "noopener,noreferrer");
             }}>

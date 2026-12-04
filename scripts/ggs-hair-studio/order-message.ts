@@ -2,6 +2,7 @@
 // Nothing is saved online: the message opens in the studio's WhatsApp and the studio confirms there.
 import { z } from 'zod';
 import { TEAM_GROUPS } from './team-data';
+import { discountDateAllowed, discountOfferPrice } from './diskon';
 
 export type GgsStudio = 'pria' | 'wanita';
 export type GgsOrderKind = 'layanan' | 'promo' | 'produk' | 'home-service' | 'tim';
@@ -23,6 +24,7 @@ export type GgsOrder = {
   chooseStudio?: boolean;
   /** Where on the site the button was, shown at the end of the message. */
   source?: string;
+  promoSchedule?: { start?: string; end: string; weekdays?: number[] };
 };
 
 export const STUDIO = {
@@ -107,6 +109,9 @@ export function prepareOrder(order: GgsOrder, input: GgsOrderFields, today: stri
   if (!product) {
     when = longDate(f.date);
     if (!when || f.date < today) return { ok: false, error: 'Pilih tanggal hari ini atau setelahnya.' };
+    if (order.promoSchedule && !discountDateAllowed(order.promoSchedule, f.date)) {
+      return { ok: false, error: order.promoSchedule.weekdays?.length ? 'Promo malam Minggu hanya berlaku setiap Sabtu sampai 31 Desember 2026.' : 'Pilih tanggal selama periode promo yang tertera.' };
+    }
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(f.time)) return { ok: false, error: 'Pilih jam kedatangan.' };
   }
   const s = STUDIO[studio];
@@ -158,14 +163,15 @@ export const serviceOrder = (service: { name: string; category?: string; price: 
 });
 
 /** Discount ticket → order (promo price, normal price when known, last day). */
-export const promoOrder = (d: { audience: GgsStudio; title: string; label: string; normalPrice?: number; promoPrice: number; terms: string; end: string }): GgsOrder => {
+export const promoOrder = (d: { audience: GgsStudio; title: string; label: string; normalPrice?: number; promoPrice: number; priceFrom?: boolean; terms: string; start?: string; end: string; weekdays?: number[] }): GgsOrder => {
   const last = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${d.end}T12:00:00Z`));
   return {
     kind: 'promo',
     studio: d.audience,
     item: d.title,
-    price: d.normalPrice ? `${rupiah(d.promoPrice)} (normal ${rupiah(d.normalPrice)})` : `${rupiah(d.promoPrice)} (harga promo)`,
+    price: d.normalPrice ? `${discountOfferPrice(d)} (normal ${rupiah(d.normalPrice)})` : `${discountOfferPrice(d)} (harga promo)`,
     promo: [/^\d+%$/.test(d.label) ? `Diskon ${d.label}` : d.label, d.terms, `berlaku s/d ${last}`].filter(Boolean).join(' · '),
     source: 'Diskon aktif',
+    promoSchedule: { end: d.end, ...(d.start ? { start: d.start } : {}), ...(d.weekdays ? { weekdays: d.weekdays } : {}) },
   };
 };

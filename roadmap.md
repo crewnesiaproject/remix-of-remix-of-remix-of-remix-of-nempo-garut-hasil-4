@@ -123,3 +123,12 @@
 - [x] Masukkan isi bawaan situs (site-content-seed)
 
 - [ ] Publish semua perubahan ke website
+
+## Rusa dan pop-up aplikasi
+- [x] Pastikan dua rusa bergerak di semua menu utama termasuk Penginapan dan Client Access; web klien dan isi program tetap tanpa rusa
+- [x] Ganti pop-up Gabung Kala Muda dengan pop-up aplikasi di semua halaman Nempo
+- [x] Uji perpindahan halaman, gerakan rusa, dan penutupan pop-up
+
+## Promo GGS Desember 2026
+- [x] Masukkan tiga promo malam Minggu dan promo dari foto sampai 31 Desember 2026
+- [x] Uji harga, jadwal, tampilan promo, dan formulir pemesanannya

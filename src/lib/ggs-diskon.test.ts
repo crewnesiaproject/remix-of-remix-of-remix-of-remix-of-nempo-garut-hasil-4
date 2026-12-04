@@ -45,18 +45,20 @@ describe("GGS active discounts", () => {
     expect(price("scrub-badan")).toBe(80000);
     expect(price("pelajar-potong-rambut")).toBe(50000);
     expect(price("pelajar-creambath")).toBe(80000);
-    for (const d of deals) {
+    const novemberDeals = deals.filter((d) => d.end === "2026-11-30");
+    for (const d of novemberDeals) {
       expect(d.audience).toBe("wanita");
       expect(whatsappFor({ audience: d.audience })).toBe("6282342777723");
       expect(d.end).toBe("2026-11-30");
       if (d.normalPrice) expect(d.promoPrice).toBeLessThan(d.normalPrice);
     }
-    expect(activeDiscounts(deals, "2026-11-30")).toHaveLength(8);
-    expect(activeDiscounts(deals, "2026-12-01")).toHaveLength(0);
+    expect(activeDiscounts(novemberDeals, "2026-11-30")).toHaveLength(8);
+    expect(activeDiscounts(novemberDeals, "2026-12-01")).toHaveLength(0);
   });
 
   it("a promo without a normal price books with just its promo price", () => {
-    expect(discountWaText(deal({ title: "Nail Art", normalPrice: undefined, promoPrice: 35000, label: "PROMO" }))).toContain("harga promo Rp35.000");
+    const { normalPrice: _normal, ...withoutNormal } = deal({ title: "Nail Art", promoPrice: 35000, label: "PROMO" });
+    expect(discountWaText(withoutNormal)).toContain("harga promo Rp35.000");
   });
 
   it("the built home page scrolls the discount row by itself and can be paused from the arrows", () => {

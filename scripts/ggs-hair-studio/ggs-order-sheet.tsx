@@ -116,7 +116,7 @@ export function GgsOrderSheet() {
           ) : (
             <>
               <div className="ggs-order__grid">
-                <label>Tanggal<input required type="date" min={today} value={fields.date} onChange={(e) => update('date', e.target.value)} data-testid="input-order-date" /></label>
+                <label>Tanggal<input required type="date" min={order.promoSchedule?.start && order.promoSchedule.start > today ? order.promoSchedule.start : today} max={order.promoSchedule?.end} value={fields.date} onChange={(e) => update('date', e.target.value)} data-testid="input-order-date" /></label>
                 <label>Jam (WIB)<input required type="time" value={fields.time} onChange={(e) => update('time', e.target.value)} data-testid="input-order-time" /></label>
               </div>
               <div className="ggs-order__grid">

@@ -61,7 +61,7 @@ export default function TourTravelPage() {
   return <Layout>
     <main className="travel-page travel-public bg-background text-foreground">
       <style>{eoIconCss}</style>
-      <section className="relative isolate overflow-hidden bg-gradient-to-b from-brand-navy via-brand to-brand pt-8 text-primary-foreground sm:pt-12" data-no-deer>
+      <section className="relative isolate overflow-hidden bg-gradient-to-b from-brand-navy via-brand to-brand pt-8 text-primary-foreground sm:pt-12">
         <img src={landscapeUrl} alt="Lanskap perkebunan teh dan pegunungan Jawa Barat" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-20 mix-blend-luminosity" fetchPriority="high" />
         <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-brand-sky/20 blur-3xl" />
         <div className="pointer-events-none absolute left-[-60px] top-1/3 h-52 w-52 rounded-full bg-primary-foreground/15 blur-3xl" />
@@ -89,13 +89,13 @@ export default function TourTravelPage() {
         </div>
       </div>
 
-      <section className="mx-auto max-w-5xl px-6 pt-10" data-no-deer>
+      <section className="mx-auto max-w-5xl px-6 pt-10">
         <Reveal><div className="grid grid-cols-3 divide-x divide-border rounded-3xl border-2 border-dashed border-brand/25 bg-card py-5 shadow-xl shadow-brand-navy/10">
           {promises.map(item => <div key={item.title} className="flex flex-col items-center px-1 text-center"><item.icon className="size-5 text-brand" strokeWidth={2} /><p className="mt-1.5 text-xs font-extrabold text-brand-navy sm:text-sm">{item.title}</p><p className="mt-0.5 text-[11px] leading-tight text-muted-foreground sm:text-xs">{item.note}</p></div>)}
         </div></Reveal>
       </section>
 
-      <section id="travel-jeep" className="travel-public-section mx-auto max-w-6xl scroll-mt-24 px-5 sm:px-8" data-no-deer>
+      <section id="travel-jeep" className="travel-public-section mx-auto max-w-6xl scroll-mt-24 px-5 sm:px-8">
         <SectionHead eyebrow={jeepGarut.label} title={jeepGarut.title} note="siap offroad?" />
         <p className="mx-auto -mt-3 max-w-2xl text-center text-sm leading-6 text-muted-foreground">{jeepGarut.description}</p>
         <div className="mt-5 flex flex-col items-center gap-2 text-center">
@@ -160,7 +160,7 @@ export default function TourTravelPage() {
         </form>
       </section>
 
-      <section id="travel-inspirasi" className="mx-auto max-w-5xl scroll-mt-24 px-6 py-12" data-no-deer>
+      <section id="travel-inspirasi" className="mx-auto max-w-5xl scroll-mt-24 px-6 py-12">
         <Reveal><SectionHead eyebrow={content.inspirationLabel} title={content.inspirationTitle} note="pilih ceritamu" /></Reveal>
         <div className="grid gap-3 md:grid-cols-3 md:gap-4">
           {content.inspirations.map((item, index) => <Reveal key={index} delay={index * 60} className="h-full"><article className="wed-card-pop flex h-full flex-col overflow-hidden rounded-3xl border-2 border-dashed border-border bg-card hover:border-brand/40 min-[420px]:flex-row md:flex-col">
@@ -179,7 +179,7 @@ export default function TourTravelPage() {
         <p className="mt-4 text-center text-xs leading-5 text-muted-foreground">{content.photoNote}</p>
       </section>
 
-      <section className="bg-brand-sky/60 px-6 py-12" data-no-deer>
+      <section className="bg-brand-sky/60 px-6 py-12">
         <div className="mx-auto max-w-5xl">
           <Reveal><SectionHead eyebrow={content.serviceLabel} title={tourTravel.servicesTitle} note="semua bisa diatur" /></Reveal>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
@@ -193,7 +193,7 @@ export default function TourTravelPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-5xl px-6 py-12" data-no-deer>
+      <section className="mx-auto max-w-5xl px-6 py-12">
         <Reveal><SectionHead eyebrow="Dari ide jadi perjalanan" title={content.planningTitle} note="santai, kami temani" /></Reveal>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {content.steps.map((step, index) => <Reveal key={index} delay={index * 60} className="h-full"><div className="wed-card-pop flex h-full items-start gap-3 rounded-3xl border-2 border-dashed border-border bg-card p-4 hover:border-brand/40">
@@ -203,11 +203,11 @@ export default function TourTravelPage() {
         </div>
       </section>
 
-      <section className="travel-public-bonus" data-no-deer>
+      <section className="travel-public-bonus">
         <div className="travel-public-section mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHead eyebrow={content.bonusLabel} title={content.bonusTitle} note="gratis buat kamu" />
         <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">{content.bonusDescription}</p>
-        <div className="travel-bonus-panel mt-8 grid gap-8 md:grid-cols-2" data-no-deer>
+        <div className="travel-bonus-panel mt-8 grid gap-8 md:grid-cols-2">
           {content.bonus.map((item) => { const Icon = bonusIcons[item.id] ?? Link2; return <article key={item.id} className="flex gap-4">
             <span className="travel-bonus-icon grid size-11 shrink-0 place-items-center rounded-xl"><Icon className="size-5" strokeWidth={1.75} /></span>
             <div>
@@ -220,7 +220,7 @@ export default function TourTravelPage() {
         </div>
       </section>
 
-      <section id="travel-konsultasi" className="travel-consult-band scroll-mt-24 border-b border-border bg-secondary text-secondary-foreground" data-no-deer>
+      <section id="travel-konsultasi" className="travel-consult-band scroll-mt-24 border-b border-border bg-secondary text-secondary-foreground">
         <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 sm:px-8 sm:py-14 md:grid-cols-2">
           <div>
             <p className="text-xs font-bold tracking-wide text-primary">{content.formLabel}</p>
@@ -229,7 +229,7 @@ export default function TourTravelPage() {
             <img src={friendsUrl} alt="Teman berjalan bersama di jalur pegunungan" width={1000} height={667} loading="lazy" className="mt-6 hidden aspect-[3/2] w-full rounded-lg object-cover md:block" />
             <p className="mt-5 flex items-center gap-2 text-sm font-medium text-primary"><MessageCircle className="size-4 shrink-0" />{content.formNote}</p>
           </div>
-          <form className="travel-consult-form min-w-0 space-y-4" onSubmit={event => { event.preventDefault(); window.open(tourTravelConsultUrl(service, destination, participants, date, notes), "_blank", "noopener,noreferrer"); }}>
+          <form data-no-deer className="travel-consult-form min-w-0 space-y-4" onSubmit={event => { event.preventDefault(); window.open(tourTravelConsultUrl(service, destination, participants, date, notes), "_blank", "noopener,noreferrer"); }}>
             <div><label htmlFor="travel-service" className="mb-2 block text-sm font-semibold">Jenis perjalanan</label><select id="travel-service" className={inputClass} value={service} onChange={event => setService(event.target.value)}>{tourTravel.services.map((item, index) => <option key={index}>{item.title}</option>)}</select></div>
             <div><label htmlFor="travel-destination" className="mb-2 block text-sm font-semibold">Tujuan perjalanan</label><input id="travel-destination" className={inputClass} placeholder="Tujuan pilihanmu atau masih ingin diskusi" value={destination} maxLength={150} onChange={event => setDestination(event.target.value)} /></div>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -244,13 +244,13 @@ export default function TourTravelPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
-        <div className="travel-client-entry flex flex-col gap-5 border-y border-border py-7 sm:flex-row sm:items-center sm:justify-between" data-no-deer>
+        <div className="travel-client-entry flex flex-col gap-5 border-y border-border py-7 sm:flex-row sm:items-center sm:justify-between">
           <div><p className="flex items-center gap-2 text-xs font-bold tracking-wide text-primary"><Lock className="size-4" />KHUSUS KLIEN</p><h2 className="mt-2 text-2xl font-bold">Rencana & harga perjalanan Anda</h2><p className="mt-1 text-sm text-muted-foreground">Sudah berkonsultasi? Buka proposal dengan kode akses dari tim Nempo.</p></div>
           <Button asChild size="lg"><Link href="/tour-travel/klien">Masukkan kode akses<ArrowRight /></Link></Button>
         </div>
       </section>
 
-      <section className="travel-faq mx-auto grid max-w-6xl gap-6 px-5 pb-14 sm:px-8 md:grid-cols-[1fr_1.3fr]" data-no-deer>
+      <section className="travel-faq mx-auto grid max-w-6xl gap-6 px-5 pb-14 sm:px-8 md:grid-cols-[1fr_1.3fr]">
         <div><p className="text-xs font-bold tracking-wide text-primary">TANYA JAWAB</p><h2 className="mt-3 text-3xl font-bold leading-tight">{content.faqTitle}</h2></div>
         <Accordion type="single" collapsible>{content.faqs.map((item, index) => <AccordionItem key={index} value={`faq-${index}`} className="border-border"><AccordionTrigger className="text-left text-base font-semibold">{item.question}</AccordionTrigger><AccordionContent className="text-sm leading-7 text-muted-foreground">{item.answer}</AccordionContent></AccordionItem>)}</Accordion>
       </section>

@@ -9,6 +9,8 @@ export type GgsDiscount = {
   terms: string;
   start: string; // YYYY-MM-DD, first day the discount runs
   end: string; // YYYY-MM-DD, last day the discount runs
+  priceFrom?: boolean;
+  weekdays?: number[]; // 0 Sunday .. 6 Saturday; shown all week, redeemable only on these days
 };
 
 /** Today's date in Garut (Asia/Jakarta) as YYYY-MM-DD. */
@@ -24,6 +26,15 @@ export const discountStudio = (d: GgsDiscount) => (d.audience === "pria" ? "GGS 
 const rupiah = (value: number) => `Rp${Math.round(value).toLocaleString("id-ID")}`;
 export const discountPrice = rupiah;
 
+export const discountOfferPrice = (d: { promoPrice: number; priceFrom?: boolean }) => `${d.priceFrom ? "Mulai " : ""}${rupiah(d.promoPrice)}`;
+
+export function discountDateAllowed(d: { start?: string; end: string; weekdays?: number[] }, date: string): boolean {
+  if ((d.start && date < d.start) || date > d.end) return false;
+  const parsed = new Date(`${date}T12:00:00Z`);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) return false;
+  return !d.weekdays?.length || d.weekdays.includes(parsed.getUTCDay());
+}
+
 export const discountEndLabel = (end: string) =>
   new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).format(new Date(`${end}T12:00:00+07:00`));
 
@@ -31,7 +42,7 @@ export const discountEndLabel = (end: string) =>
 export const discountIsPercent = (d: GgsDiscount) => /^\d+%$/.test(d.label);
 
 const priceDetail = (d: GgsDiscount) =>
-  d.normalPrice ? `diskon ${d.label}, ${rupiah(d.promoPrice)} dari ${rupiah(d.normalPrice)}` : `harga promo ${rupiah(d.promoPrice)}`;
+  d.normalPrice ? `harga promo ${discountOfferPrice(d)} dari ${rupiah(d.normalPrice)}` : `harga promo ${discountOfferPrice(d)}`;
 
 export const discountWaText = (d: GgsDiscount) =>
-  `Halo ${discountStudio(d)}, saya ingin booking promo *${d.title}* (${priceDetail(d)}). Kapan jadwal yang tersedia?`;
+  `Halo ${discountStudio(d)}, saya ingin booking promo *${d.title}* (${priceDetail(d)}). ${d.terms}. Berlaku s/d ${discountEndLabel(d.end)}. Kapan jadwal yang tersedia?`;

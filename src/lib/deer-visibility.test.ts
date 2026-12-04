@@ -1,12 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { tampilkanRusa } from "./deer-visibility";
+import { mainNavItems } from "@/data/main-nav-items";
 describe("Nempo deer boundaries", () => {
   it("keeps deer in the main Nempo website", () => {
     expect(tampilkanRusa("/")).toBe(true);
     expect(tampilkanRusa("/portofolio")).toBe(true);
   });
-  it("hides deer in the program list and all program pages", () => {
-    expect(tampilkanRusa("/program")).toBe(false);
+  it("shows both the Client Access menu and the program list", () => {
+    expect(tampilkanRusa("/client-access")).toBe(true);
+    expect(tampilkanRusa("/program")).toBe(true);
+    expect(tampilkanRusa("/program?jenis=event")).toBe(true);
+    expect(tampilkanRusa("/program/")).toBe(true);
+  });
+  it("enables deer for every main menu destination", () => {
+    for (const item of mainNavItems) expect(tampilkanRusa(item.href)).toBe(true);
+  });
+  it("shows deer on Penginapan", () => {
+    expect(tampilkanRusa("/penginapan")).toBe(true);
+  });
+  it("hides deer inside program content", () => {
     expect(tampilkanRusa("/program/pasar-seni-garut")).toBe(false);
     expect(tampilkanRusa("/pasar-seni-garut-2026")).toBe(false);
   });
