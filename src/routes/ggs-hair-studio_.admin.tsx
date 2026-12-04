@@ -2,12 +2,13 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type CSSProperties, type FormEvent } from "react";
-import { Calculator, CalendarDays, Menu, TicketPercent, X, LogOut, Plus, Trash2, Save, ExternalLink } from "lucide-react";
+import { Calculator, CalendarDays, LayoutDashboard, Menu, TicketPercent, X, LogOut, Plus, Trash2, Save, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { GgsCmsSave } from "@/lib/ggs-cms";
 import { KasirGgs, type Studio } from "@/components/ggs-admin-kasir";
+import { DashboardGgs } from "@/components/ggs-admin-dashboard";
 import { statusAdminGgs, masukAdminGgs, keluarAdminGgs, muatCmsGgs, simpanCmsGgs } from "@/lib/ggs-admin.functions";
 import bawaanJadwal from "../../scripts/ggs-hair-studio/jadwal.json";
 import bawaanDiskon from "../../scripts/ggs-hair-studio/diskon.json";
@@ -76,6 +77,7 @@ const STUDIO: { id: Studio; label: string; nama: string; aksen: string; aksenTua
 
 const MENU = [
   { id: "kasir", label: "Kasir", info: "Catat pembayaran pelanggan. Transaksi tersimpan dan sama di semua perangkat admin.", Icon: Calculator },
+  { id: "dashboard", label: "Dashboard", info: "Omzet dan transaksi kasir per periode, untuk Cowok dan Cewek.", Icon: LayoutDashboard },
   { id: "jadwal", label: "Jadwal karyawan", info: "Hari masuk, jam kerja, dan tanggal libur tiap karyawan.", Icon: CalendarDays },
   { id: "diskon", label: "Diskon", info: "Promo yang tampil di beranda dan halaman diskon.", Icon: TicketPercent },
 ] as const;
@@ -143,7 +145,7 @@ function EditorGgs() {
       </aside>
       <main className="min-w-0 flex-1" data-studio={studio}
         style={{ "--ggs-aksen": warna.aksen, "--ggs-aksen-tua": warna.aksenTua, "--ggs-aksen-lembut": warna.lembut } as CSSProperties}>
-        <div className="h-1.5 bg-(--ggs-aksen)" aria-hidden="true" />
+        <div className={`h-1.5 ${tab === "dashboard" ? "bg-linear-to-r from-[#111111] to-[#d81b72]" : "bg-(--ggs-aksen)"}`} aria-hidden="true" />
         <div className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-[#e4d9c9] bg-[#f5f1e9]/95 px-4 text-xs lg:px-8">
           <button type="button" onClick={toggleMenu} aria-label="Buka atau tutup menu" data-testid="ggs-admin-menu-toggle"
             className="mr-2 grid size-10 shrink-0 place-items-center rounded-xl border border-[#dfd4c4] bg-[#f9f5ee] text-[#46362a] shadow-sm">
@@ -152,9 +154,10 @@ function EditorGgs() {
           <span className="text-[#a28b70]">GGS Hair Studio</span><span className="text-[#c5b8a7]">/</span>
           <span className="truncate font-semibold text-[#564535]">{aktif.label}</span>
         </div>
-        <div className={`mx-auto px-4 py-6 lg:px-8 ${tab === "kasir" ? "max-w-[1760px]" : "max-w-5xl"}`}>
+        <div className={`mx-auto px-4 py-6 lg:px-8 ${tab === "kasir" || tab === "dashboard" ? "max-w-[1760px]" : "max-w-5xl"}`}>
           <h1 className="text-2xl font-semibold">{aktif.label}</h1>
           <p className="mt-1 text-sm text-[#6b5a4a]">{aktif.info}</p>
+          {tab === "dashboard" ? <DashboardGgs /> : <>
           <div className="my-5 inline-flex gap-1 rounded-full bg-white p-1" role="tablist" aria-label="Studio">
             {STUDIO.map((t) => (
               <button key={t.id} type="button" role="tab" aria-selected={studio === t.id} onClick={() => setStudio(t.id)} data-testid={`ggs-admin-studio-${t.id}`}
@@ -170,6 +173,7 @@ function EditorGgs() {
           ) : (
             <EditorDiskon studio={studio} awal={row("diskon") ? (JSON.parse(row("diskon")!.data) as Diskon[]) : (bawaanDiskon as Diskon[])} />
           )}
+          </>}
         </div>
       </main>
     </div>

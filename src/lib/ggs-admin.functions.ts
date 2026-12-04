@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { useSession, setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { ggsCmsSaveSchema } from "./ggs-cms";
-import { ggsSaleSchema, ggsSaleItemSchema, rentangHariJakarta, totalPenjualan, type GgsSale } from "./ggs-kasir";
+import { daftarHari, ggsSaleSchema, ggsSaleItemSchema, rentangHariJakarta, rentangPeriodeJakarta, totalPenjualan, type GgsSale } from "./ggs-kasir";
 
 async function sesiAdminGgs() {
   const { kunciSesiAdminGgs } = await import("./ggs-admin.server");
@@ -101,4 +101,31 @@ export const batalkanPenjualanGgs = createServerFn({ method: "POST" })
     const { error } = await supabaseAdmin.from("ggs_sales").delete().eq("id", data.id);
     if (error) throw new Error("Transaksi gagal dibatalkan.");
     return { ok: true };
+  });
+
+const tanggal = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+/** Every transaction in a period (at most a year), for the admin dashboard. */
+export const rekapPenjualanGgs = createServerFn({ method: "GET" })
+  .inputValidator((input: unknown) => z.object({ from: tanggal, to: tanggal })
+    .refine((v) => v.from <= v.to && daftarHari(v.from, v.to).length <= 366, { message: "Rentang tanggal paling lama satu tahun." }).parse(input))
+  .handler(async ({ data }): Promise<GgsSale[]> => {
+    await wajibAdmin();
+    const { from, to } = rentangPeriodeJakarta(data.from, data.to);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const sales: GgsSale[] = [];
+    for (let page = 0; page < 20; page += 1) {
+      const { data: rows, error } = await supabaseAdmin.from("ggs_sales")
+        .select("id, created_at, studio, customer, staff_id, items, total, paid, payment, note")
+        .gte("created_at", from).lt("created_at", to).order("created_at", { ascending: false }).order("id")
+        .range(page * 1000, page * 1000 + 999);
+      if (error) throw new Error("Transaksi belum bisa dimuat.");
+      for (const r of rows ?? []) sales.push({
+        id: r.id, createdAt: r.created_at, studio: r.studio as GgsSale["studio"], customer: r.customer, staffId: r.staff_id,
+        items: z.array(ggsSaleItemSchema).catch([]).parse(r.items), total: r.total, paid: r.paid,
+        payment: r.payment as GgsSale["payment"], note: r.note,
+      });
+      if ((rows ?? []).length < 1000) break;
+    }
+    return sales;
   });

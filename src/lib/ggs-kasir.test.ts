@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ggsSaleSchema, kembalian, rentangHariJakarta, ringkasanPenjualan, totalPenjualan } from "./ggs-kasir";
+import { dashboardPenjualan, ggsSaleSchema, kembalian, periodeDashboard, rentangHariJakarta, ringkasanPenjualan, totalPenjualan, type GgsSale } from "./ggs-kasir";
 
 const sale = { studio: "pria" as const, customer: "", staffId: "barber-1", note: "", items: [{ name: "Potong", price: 25000, qty: 2 }, { name: "Cuci", price: 10000, qty: 1 }] };
 
@@ -24,5 +24,36 @@ describe("GGS cashier", () => {
   });
   it("covers the whole Garut day", () => {
     expect(rentangHariJakarta("2026-12-05")).toEqual({ from: "2026-12-04T17:00:00.000Z", to: "2026-12-05T17:00:00.000Z" });
+  });
+});
+
+describe("GGS transaction dashboard", () => {
+  const jual = (createdAt: string, studio: GgsSale["studio"], payment: GgsSale["payment"], items: GgsSale["items"], staffId = ""): GgsSale => ({
+    id: createdAt, createdAt, studio, customer: "", staffId, items, total: totalPenjualan(items), paid: totalPenjualan(items), payment, note: "",
+  });
+  const sales = [
+    jual("2026-12-04T03:00:00Z", "pria", "tunai", [{ name: "Potong", price: 25000, qty: 2 }], "barber-1"), // 10.00 on 4 Dec in Garut
+    jual("2026-12-04T18:30:00Z", "wanita", "qris", [{ name: "Creambath", price: 80000, qty: 1 }, { name: "potong", price: 30000, qty: 1 }]), // 01.30 on 5 Dec in Garut
+  ];
+  it("adds up takings, average, studios, payment methods and best sellers", () => {
+    const d = dashboardPenjualan(sales, "2026-12-04", "2026-12-05");
+    expect(d).toMatchObject({ jumlah: 2, total: 160000, rata: 80000, terjual: 4, perBayar: { tunai: 50000, qris: 110000, transfer: 0 } });
+    expect(d.perStudio).toEqual({ pria: { jumlah: 1, total: 50000 }, wanita: { jumlah: 1, total: 110000 } });
+    expect(d.layanan).toEqual([{ name: "Potong", qty: 3, total: 80000 }, { name: "Creambath", qty: 1, total: 80000 }]);
+    expect(d.staf).toEqual([{ staffId: "barber-1", jumlah: 1, total: 50000 }]);
+  });
+  it("puts each transaction on its Garut day, and on its hour when the period is one day", () => {
+    expect(dashboardPenjualan(sales, "2026-12-04", "2026-12-05").grafik).toEqual([
+      { key: "2026-12-04", pria: 50000, wanita: 0, jumlah: 1 }, { key: "2026-12-05", pria: 0, wanita: 110000, jumlah: 1 },
+    ]);
+    const hari = dashboardPenjualan([sales[0]!], "2026-12-04", "2026-12-04").grafik;
+    expect(hari.map((g) => g.key)).toEqual(["08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21"]);
+    expect(hari.find((g) => g.key === "10")).toEqual({ key: "10", pria: 50000, wanita: 0, jumlah: 1 });
+  });
+  it("counts periods back from today, both ends included", () => {
+    expect(periodeDashboard("hari", "2026-12-05")).toEqual({ from: "2026-12-05", to: "2026-12-05" });
+    expect(periodeDashboard("7", "2026-12-05")).toEqual({ from: "2026-11-29", to: "2026-12-05" });
+    expect(periodeDashboard("30", "2026-12-05")).toEqual({ from: "2026-11-06", to: "2026-12-05" });
+    expect(periodeDashboard("bulan", "2026-12-05")).toEqual({ from: "2026-12-01", to: "2026-12-05" });
   });
 });
