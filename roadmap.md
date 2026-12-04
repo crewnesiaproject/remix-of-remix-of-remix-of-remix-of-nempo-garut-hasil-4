@@ -151,4 +151,4 @@
 - [x] Menu samping admin GGS bisa dibuka-tutup di semua ukuran layar
 - [x] Admin GGS: warna Cowok hitam, Cewek pink
 - [x] Admin GGS: kasir dilebarkan, dinamis di semua layar
-- [ ] Admin GGS: dashboard transaksi (omzet, grafik, layanan terlaris, Cowok vs Cewek)
+- [x] Admin GGS: dashboard transaksi (omzet, grafik, layanan terlaris, Cowok vs Cewek)
