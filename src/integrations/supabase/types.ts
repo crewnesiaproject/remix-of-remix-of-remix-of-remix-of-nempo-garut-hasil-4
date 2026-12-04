@@ -463,6 +463,46 @@ export type Database = {
         }
         Relationships: []
       }
+      ggs_sales: {
+        Row: {
+          created_at: string
+          customer: string
+          id: string
+          items: NonNullable<Json>
+          note: string
+          paid: number
+          payment: string
+          staff_id: string
+          studio: string
+          total: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          customer?: string
+          id?: string
+          items: NonNullable<Json>
+          note?: string
+          paid: number
+          payment: string
+          staff_id?: string
+          studio: string
+          total: number
+        }
+        Update: {
+          created_at?: string
+          customer?: string
+          id?: string
+          items?: NonNullable<Json>
+          note?: string
+          paid?: number
+          payment?: string
+          staff_id?: string
+          studio?: string
+          total?: number
+        }
+        Relationships: []
+      }
       influencers: {
         Row: {
           active: boolean | null

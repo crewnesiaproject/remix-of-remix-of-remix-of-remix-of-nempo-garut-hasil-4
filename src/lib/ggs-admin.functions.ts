@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { useSession, setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { ggsCmsSaveSchema } from "./ggs-cms";
+import { ggsSaleSchema, ggsSaleItemSchema, rentangHariJakarta, totalPenjualan, type GgsSale } from "./ggs-kasir";
 
 async function sesiAdminGgs() {
   const { kunciSesiAdminGgs } = await import("./ggs-admin.server");
@@ -57,5 +58,47 @@ export const simpanCmsGgs = createServerFn({ method: "POST" })
     const { error } = await supabaseAdmin.from("ggs_cms")
       .upsert({ key: data.key, data: data.data, updated_at: new Date().toISOString() });
     if (error) throw new Error("Gagal menyimpan. Coba lagi.");
+    return { ok: true };
+  });
+
+// Cashier (menu "Kasir"): every call checks the admin session, then uses the service client.
+export const catatPenjualanGgs = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => ggsSaleSchema.parse(input))
+  .handler(async ({ data }) => {
+    await wajibAdmin();
+    const total = totalPenjualan(data.items);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("ggs_sales").insert({
+      studio: data.studio, customer: data.customer, staff_id: data.staffId, items: data.items, total,
+      paid: data.payment === "tunai" ? data.paid : total, payment: data.payment, note: data.note,
+    });
+    if (error) throw new Error("Transaksi gagal disimpan. Coba lagi.");
+    return { ok: true, total };
+  });
+
+export const daftarPenjualanGgs = createServerFn({ method: "GET" })
+  .inputValidator((input: unknown) => z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).parse(input))
+  .handler(async ({ data }): Promise<GgsSale[]> => {
+    await wajibAdmin();
+    const { from, to } = rentangHariJakarta(data.date);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabaseAdmin.from("ggs_sales")
+      .select("id, created_at, studio, customer, staff_id, items, total, paid, payment, note")
+      .gte("created_at", from).lt("created_at", to).order("created_at", { ascending: false }).limit(500);
+    if (error) throw new Error("Transaksi belum bisa dimuat.");
+    return (rows ?? []).map((r) => ({
+      id: r.id, createdAt: r.created_at, studio: r.studio as GgsSale["studio"], customer: r.customer, staffId: r.staff_id,
+      items: z.array(ggsSaleItemSchema).catch([]).parse(r.items), total: r.total, paid: r.paid,
+      payment: r.payment as GgsSale["payment"], note: r.note,
+    }));
+  });
+
+export const batalkanPenjualanGgs = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .handler(async ({ data }) => {
+    await wajibAdmin();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("ggs_sales").delete().eq("id", data.id);
+    if (error) throw new Error("Transaksi gagal dibatalkan.");
     return { ok: true };
   });

@@ -2,11 +2,12 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { CalendarDays, Menu, TicketPercent, X, LogOut, Plus, Trash2, Save, ExternalLink } from "lucide-react";
+import { Calculator, CalendarDays, Menu, TicketPercent, X, LogOut, Plus, Trash2, Save, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { GgsCmsSave } from "@/lib/ggs-cms";
+import { KasirGgs, type Studio } from "@/components/ggs-admin-kasir";
 import { statusAdminGgs, masukAdminGgs, keluarAdminGgs, muatCmsGgs, simpanCmsGgs } from "@/lib/ggs-admin.functions";
 import bawaanJadwal from "../../scripts/ggs-hair-studio/jadwal.json";
 import bawaanDiskon from "../../scripts/ggs-hair-studio/diskon.json";
@@ -67,7 +68,13 @@ function MasukGgs() {
   );
 }
 
+const STUDIO: { id: Studio; label: string; nama: string }[] = [
+  { id: "pria", label: "Cowok", nama: "GGS Barber" },
+  { id: "wanita", label: "Cewek", nama: "GGS Beauty" },
+];
+
 const MENU = [
+  { id: "kasir", label: "Kasir", info: "Catat pembayaran pelanggan. Transaksi tersimpan dan sama di semua perangkat admin.", Icon: Calculator },
   { id: "jadwal", label: "Jadwal karyawan", info: "Hari masuk, jam kerja, dan tanggal libur tiap karyawan.", Icon: CalendarDays },
   { id: "diskon", label: "Diskon", info: "Promo yang tampil di beranda dan halaman diskon.", Icon: TicketPercent },
 ] as const;
@@ -77,8 +84,11 @@ function EditorGgs() {
   const router = useRouter();
   const muat = useServerFn(muatCmsGgs);
   const keluar = useServerFn(keluarAdminGgs);
-  const [tab, setTab] = useState<MenuId>("jadwal");
-  const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState<MenuId>("kasir");
+  const [studio, setStudio] = useState<Studio>("pria");
+  const [open, setOpen] = useState(false); // phone and tablet drawer
+  const [sembunyi, setSembunyi] = useState(false); // wide screens: sidebar tucked away for more room
+  const toggleMenu = () => (window.matchMedia("(min-width: 1024px)").matches ? setSembunyi((v) => !v) : setOpen((v) => !v));
   const q = useQuery({ queryKey: ["ggs-cms"], queryFn: () => muat() });
   async function logout() { await keluar(); await router.invalidate(); }
   const row = (key: string) => q.data?.find((r) => r.key === key);
@@ -86,14 +96,11 @@ function EditorGgs() {
   const item = "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium transition-colors";
   return (
     <div className="flex min-h-dvh bg-[#f5f1e9] text-[#2b2118]">
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-label={open ? "Tutup menu" : "Buka menu"} aria-expanded={open}
-        className="fixed left-3 top-3 z-50 grid size-10 place-items-center rounded-xl border border-[#dfd4c4] bg-[#f9f5ee] text-[#46362a] shadow-sm lg:hidden">
-        {open ? <X size={18} /> : <Menu size={18} />}
-      </button>
       {open && <button type="button" onClick={() => setOpen(false)} aria-label="Tutup menu" className="fixed inset-0 z-40 bg-[#201811]/45 lg:hidden" />}
       <aside data-testid="ggs-admin-sidebar"
-        className={`fixed inset-y-0 left-0 z-40 flex w-[264px] flex-col bg-[#2b2118] transition-transform duration-200 lg:sticky lg:top-0 lg:z-10 lg:h-dvh lg:shrink-0 lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
-        <div className="flex items-center gap-3 border-b border-white/10 px-5 py-5">
+        className={`fixed inset-y-0 left-0 z-40 flex w-[264px] flex-col bg-[#2b2118] transition-transform duration-200 ${sembunyi ? "lg:hidden" : "lg:sticky lg:top-0 lg:z-10 lg:h-dvh lg:shrink-0 lg:translate-x-0"} ${open ? "translate-x-0" : "-translate-x-full"}`}>
+        <div className="relative flex items-center gap-3 border-b border-white/10 px-5 py-5">
+          <button type="button" onClick={() => setOpen(false)} aria-label="Tutup menu" className="absolute right-3 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-lg text-[#d7cbbc] hover:bg-white/10 lg:hidden"><X size={18} /></button>
           <img src="/ggs-hair-studio/ggs-logo-192.png" alt="" width={40} height={40} className="size-10 rounded-full bg-[#f2e5d2] object-contain" />
           <div>
             <p className="text-[15px] font-bold tracking-tight text-[#fffaf3]">GGS <span className="text-[#d8b982]">HAIR STUDIO</span></p>
@@ -133,17 +140,29 @@ function EditorGgs() {
         </div>
       </aside>
       <main className="min-w-0 flex-1">
-        <div className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-[#e4d9c9] bg-[#f5f1e9]/95 pl-16 pr-4 text-xs lg:px-8">
+        <div className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-[#e4d9c9] bg-[#f5f1e9]/95 px-4 text-xs lg:px-8">
+          <button type="button" onClick={toggleMenu} aria-label="Buka atau tutup menu" data-testid="ggs-admin-menu-toggle"
+            className="mr-2 grid size-10 shrink-0 place-items-center rounded-xl border border-[#dfd4c4] bg-[#f9f5ee] text-[#46362a] shadow-sm">
+            <Menu size={18} />
+          </button>
           <span className="text-[#a28b70]">GGS Hair Studio</span><span className="text-[#c5b8a7]">/</span>
           <span className="truncate font-semibold text-[#564535]">{aktif.label}</span>
         </div>
-        <div className="mx-auto max-w-4xl px-4 py-6 lg:px-8">
+        <div className="mx-auto max-w-5xl px-4 py-6 lg:px-8">
           <h1 className="text-2xl font-semibold">{aktif.label}</h1>
-          <p className="mb-5 mt-1 text-sm text-[#6b5a4a]">{aktif.info}</p>
-          {q.isLoading ? <p>Memuat…</p> : q.isError ? <p role="alert">Data belum bisa dimuat. Muat ulang halaman.</p> : tab === "jadwal" ? (
-            <EditorJadwal awal={row("jadwal") ? (JSON.parse(row("jadwal")!.data) as Jadwal) : (bawaanJadwal as Jadwal)} />
+          <p className="mt-1 text-sm text-[#6b5a4a]">{aktif.info}</p>
+          <div className="my-5 inline-flex rounded-full bg-white p-1" role="tablist" aria-label="Studio">
+            {STUDIO.map((t) => (
+              <button key={t.id} type="button" role="tab" aria-selected={studio === t.id} onClick={() => setStudio(t.id)}
+                className={`rounded-full px-5 py-2 text-sm font-semibold ${studio === t.id ? "bg-[#2b2118] text-white" : "text-[#6b5a4a]"}`}>
+                {t.label}<span className="hidden font-normal opacity-70 sm:inline"> · {t.nama}</span>
+              </button>
+            ))}
+          </div>
+          {tab === "kasir" ? <KasirGgs studio={studio} /> : q.isLoading ? <p>Memuat…</p> : q.isError ? <p role="alert">Data belum bisa dimuat. Muat ulang halaman.</p> : tab === "jadwal" ? (
+            <EditorJadwal studio={studio} awal={row("jadwal") ? (JSON.parse(row("jadwal")!.data) as Jadwal) : (bawaanJadwal as Jadwal)} />
           ) : (
-            <EditorDiskon awal={row("diskon") ? (JSON.parse(row("diskon")!.data) as Diskon[]) : (bawaanDiskon as Diskon[])} />
+            <EditorDiskon studio={studio} awal={row("diskon") ? (JSON.parse(row("diskon")!.data) as Diskon[]) : (bawaanDiskon as Diskon[])} />
           )}
         </div>
       </main>
@@ -172,7 +191,7 @@ function TombolSimpan({ s, onClick }: { s: ReturnType<typeof useSimpan>; onClick
   );
 }
 
-function EditorJadwal({ awal }: { awal: Jadwal }) {
+function EditorJadwal({ awal, studio }: { awal: Jadwal; studio: Studio }) {
   const [j, setJ] = useState<Jadwal>(awal);
   const s = useSimpan();
   const [libur, setLibur] = useState<Record<string, string>>({});
@@ -188,7 +207,7 @@ function EditorJadwal({ awal }: { awal: Jadwal }) {
   return (
     <section>
       <p className="mb-4 text-sm text-[#6b5a4a]">Centang hari masuk tiap karyawan, isi jam kerja, dan tambahkan tanggal libur khusus (cuti, sakit, hari besar).</p>
-      {TEAM_GROUPS.map((g) => (
+      {TEAM_GROUPS.filter((g) => g.id === studio).map((g) => (
         <div key={g.id} className="mb-6">
           <h2 className="mb-2 text-lg font-semibold">{g.label}</h2>
           <div className="space-y-3">
@@ -244,7 +263,7 @@ const diskonBaru = (): Diskon => {
   return { id: `diskon-${Date.now()}`, audience: "wanita", title: "", label: "PROMO", promoPrice: 0, terms: "", start: today, end: today };
 };
 
-function EditorDiskon({ awal }: { awal: Diskon[] }) {
+function EditorDiskon({ awal, studio }: { awal: Diskon[]; studio: Studio }) {
   const [list, setList] = useState<Diskon[]>(awal);
   const s = useSimpan();
   const ubah = (i: number, patch: Partial<Diskon>) => { s.setPesan(""); setList((cur) => cur.map((d, k) => (k === i ? { ...d, ...patch } : d))); };
@@ -253,7 +272,8 @@ function EditorDiskon({ awal }: { awal: Diskon[] }) {
     <section>
       <p className="mb-4 text-sm text-[#6b5a4a]">Diskon tampil otomatis di web dari tanggal mulai sampai tanggal selesai.</p>
       <div className="space-y-3">
-        {list.map((d, i) => (
+        {!list.some((d) => d.audience === studio) && <p className="text-sm text-[#8a7b6c]">Belum ada diskon untuk studio ini.</p>}
+        {list.map((d, i) => d.audience !== studio ? null : (
           <div key={d.id} className="rounded-xl bg-white p-4" data-testid={`admin-diskon-${i}`}>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="text-sm sm:col-span-2">Nama promo<Input value={d.title} maxLength={80} onChange={(e) => ubah(i, { title: e.target.value })} className="mt-1" /></label>
@@ -285,7 +305,7 @@ function EditorDiskon({ awal }: { awal: Diskon[] }) {
           </div>
         ))}
       </div>
-      <Button type="button" variant="outline" className="mt-4" onClick={() => setList([diskonBaru(), ...list])}><Plus />Tambah diskon</Button>
+      <Button type="button" variant="outline" className="mt-4" onClick={() => setList([{ ...diskonBaru(), audience: studio }, ...list])}><Plus />Tambah diskon</Button>
       <TombolSimpan s={s} onClick={() => {
         const kosong = list.find((d) => !d.title.trim() || d.promoPrice <= 0 || d.end < d.start);
         if (kosong) { s.setPesan("Lengkapi nama, harga promo, dan tanggal setiap diskon."); return; }

@@ -146,3 +146,6 @@
 - [x] Uji login, simpan jadwal dan diskon, lalu tampil di web GGS
 - [x] Tombol login admin di bagian atas web GGS
 - [x] Rapikan admin GGS dengan menu di sisi kiri seperti admin Nempo
+- [x] Menu Kasir (POS) di admin GGS, transaksi tersimpan dan sinkron antar perangkat
+- [x] Pisahkan tab Cowok dan Cewek di admin GGS (jadwal, diskon, kasir)
+- [x] Menu samping admin GGS bisa dibuka-tutup di semua ukuran layar

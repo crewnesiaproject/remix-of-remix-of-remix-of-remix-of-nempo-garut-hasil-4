@@ -5,9 +5,9 @@ const empty = () =>
   Object.fromEntries(BACKUP_TABLES.map((t) => [t, { rows: [], expected: 0 }])) as unknown as Record<BackupTable, BackupTableResult>;
 
 describe("backup", () => {
-  it("covers all 38 content tables including team workspace records", () => {
-    expect(BACKUP_TABLES).toHaveLength(38);
-    expect(new Set(BACKUP_TABLES).size).toBe(38);
+  it("covers all 39 content tables including team workspace records", () => {
+    expect(BACKUP_TABLES).toHaveLength(39);
+    expect(new Set(BACKUP_TABLES).size).toBe(39);
     expect(BACKUP_TABLES).toContain("team_worksheet_settings");
     expect(BACKUP_TABLES).toContain("team_client_packages");
     expect(BACKUP_TABLES).toContain("team_base_prices");
@@ -33,7 +33,7 @@ describe("backup", () => {
     const file = buildBackupFile(ok);
     expect(file.summary.complete).toBe(true);
     expect(file.summary.totalRows).toBe(2);
-    expect(Object.keys(file.data)).toHaveLength(38);
+    expect(Object.keys(file.data)).toHaveLength(39);
 
     const partial = empty();
     partial.kuliner = { rows: [{ id: 1 }], expected: 3 };
