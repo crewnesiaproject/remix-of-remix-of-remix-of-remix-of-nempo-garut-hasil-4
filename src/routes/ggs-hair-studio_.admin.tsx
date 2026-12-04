@@ -2,7 +2,7 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { LockKeyhole, LogOut, Plus, Trash2, Save, ExternalLink } from "lucide-react";
+import { LogOut, Plus, Trash2, Save, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,9 +21,9 @@ type Diskon = {
 
 const HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
-export const Route = createFileRoute("/ggs-admin")({
+export const Route = createFileRoute("/ggs-hair-studio_/admin")({
   loader: () => statusAdminGgs(),
-  head: () => ({ meta: [{ title: "Admin CMS GGS" }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({ meta: [{ title: "Admin GGS Hair Studio" }, { name: "robots", content: "noindex, nofollow" }, { name: "theme-color", content: "#2b2118" }] }),
   component: AdminGgs,
 });
 
@@ -50,9 +50,9 @@ function MasukGgs() {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-[#f6efe6] px-6 py-12 text-[#2b2118]">
       <form onSubmit={submit} className="w-full max-w-sm space-y-6 rounded-2xl bg-white p-8 shadow-sm">
-        <LockKeyhole className="size-9 text-[#8a5a2b]" aria-hidden="true" />
+        <img src="/ggs-hair-studio/ggs-logo-192.png" alt="GGS Hair Studio" width={64} height={64} className="size-16 rounded-full object-contain" />
         <div>
-          <h1 className="text-2xl font-semibold">Admin CMS GGS</h1>
+          <h1 className="text-2xl font-semibold">Admin GGS Hair Studio</h1>
           <p className="mt-1 text-sm text-[#6b5a4a]">Ubah jadwal karyawan dan diskon GGS Hair Studio.</p>
         </div>
         <div className="space-y-2">
@@ -60,7 +60,8 @@ function MasukGgs() {
           <Input id="ggs-password" name="password" type="password" inputMode="numeric" autoComplete="current-password" required maxLength={128} className="h-12 text-base" />
         </div>
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-        <Button type="submit" disabled={busy} className="h-12 w-full">{busy ? "Memeriksa…" : "Masuk"}</Button>
+        <Button type="submit" disabled={busy} className="h-12 w-full bg-[#2b2118] text-white hover:bg-[#44352a]">{busy ? "Memeriksa…" : "Masuk"}</Button>
+        <a href="/ggs-hair-studio/" className="block text-center text-sm text-[#6b5a4a] underline underline-offset-4">Kembali ke web GGS</a>
       </form>
     </main>
   );
@@ -78,9 +79,9 @@ function EditorGgs() {
     <main className="min-h-dvh bg-[#f6efe6] px-4 py-6 text-[#2b2118] sm:px-8">
       <div className="mx-auto max-w-4xl">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold">Admin CMS GGS</h1>
+          <h1 className="text-2xl font-semibold">Admin GGS Hair Studio</h1>
           <div className="flex gap-2">
-            <Button asChild variant="outline" size="sm"><a href="/ggs-hair-studio/" target="_blank" rel="noreferrer">Lihat web <ExternalLink /></a></Button>
+            <Button asChild variant="outline" size="sm"><a href="/ggs-hair-studio/">Lihat web <ExternalLink /></a></Button>
             <Button variant="outline" size="sm" onClick={logout}>Keluar <LogOut /></Button>
           </div>
         </header>

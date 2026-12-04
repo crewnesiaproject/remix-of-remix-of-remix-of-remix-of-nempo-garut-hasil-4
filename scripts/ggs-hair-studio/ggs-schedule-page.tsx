@@ -8,6 +8,7 @@ import { TEAM_GROUPS } from './team-data';
 import { openGgsOrder } from './ggs-order-sheet';
 import { jakartaToday } from './diskon';
 import scheduleJson from './jadwal.json';
+import { useGgsLive } from './ggs-cms-live';
 import {
   scheduleDateLabel,
   scheduleDayNumber,
@@ -17,7 +18,7 @@ import {
   type GgsSchedule,
 } from './jadwal';
 
-const schedule = scheduleJson as GgsSchedule;
+const bundledSchedule = scheduleJson as GgsSchedule;
 const teamImage = (image: string) => `${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`;
 const clock = (time: string) => time.replace(':', '.');
 
@@ -30,6 +31,7 @@ const summaryLine = (s: { working: number; free: number }, suffix = '') =>
       : `Semua karyawan libur hari ini. Cek besok, ya.${suffix}`;
 
 export function GgsSchedulePage() {
+  const schedule = useGgsLive('jadwal', bundledSchedule);
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 60000);
@@ -148,6 +150,7 @@ export function GgsSchedulePage() {
 
 /** Home page section: who is in today, who is off, and the first free hours, one tap from the front door. */
 export function GgsScheduleHome() {
+  const schedule = useGgsLive('jadwal', bundledSchedule);
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 60000);

@@ -58,7 +58,7 @@ swap("<p>© {new Date().getFullYear()} {site?.brandName?.trim() || 'GGS Hair Stu
   `<div className="ggs-footer-studios" data-testid="footer-studios">
           <div><strong>GGS Barber Studio</strong><span>Khusus pria</span><a href="https://wa.me/6281333359200" target="_blank" rel="noreferrer" data-testid="link-footer-wa-pria">WA 0813-3335-9200</a><a href="https://instagram.com/hairstudio.ggs.grt" target="_blank" rel="noreferrer">@hairstudio.ggs.grt</a></div>
           <div><strong>GGS Beauty</strong><span>Wanita &amp; perawatan</span><a href="https://wa.me/6282342777723" target="_blank" rel="noreferrer" data-testid="link-footer-wa-wanita">WA 0823-4277-7723</a><a href="https://instagram.com/ggsbeauty.hair.co" target="_blank" rel="noreferrer">@ggsbeauty.hair.co</a></div>
-          <p>© {new Date().getFullYear()} {site?.brandName?.trim() || 'GGS Hair Studio'}. Studio rambut, dimulai dari percakapan.</p>
+          <p>© {new Date().getFullYear()} {site?.brandName?.trim() || 'GGS Hair Studio'}. Studio rambut, dimulai dari percakapan. <a href="/ggs-hair-studio/admin" data-testid="link-footer-admin">Admin</a></p>
         </div>`);
 fs.writeFileSync(file, s);
 

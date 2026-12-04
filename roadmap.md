@@ -139,3 +139,8 @@
 - [x] Uji halaman jadwal, pemesanan lewat WhatsApp, dan tampilan ponsel
 - [x] Tampilkan ringkasan jadwal karyawan hari ini di beranda GGS
 - [x] Rapikan jarak web GGS supaya presisi seperti Nempo, dan perbaiki warna label jadwal yang kurang terbaca
+
+## Admin CMS GGS
+- [x] Sambungkan web GGS ke jadwal dan diskon yang disimpan admin
+- [x] Pindahkan login admin ke dalam web GGS sendiri (bukan di web Nempo)
+- [x] Uji login, simpan jadwal dan diskon, lalu tampil di web GGS

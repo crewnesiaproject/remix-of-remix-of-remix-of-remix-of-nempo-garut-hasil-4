@@ -8,6 +8,8 @@ const app = process.argv[2];
 const here = new URL(".", import.meta.url);
 fs.copyFileSync(new URL("./diskon.ts", here), path.join(app, "src/ggs-diskon.ts"));
 fs.copyFileSync(new URL("./diskon.json", here), path.join(app, "src/ggs-diskon.json"));
+// Discounts and the schedule saved in the admin CMS replace the bundled files at runtime.
+fs.copyFileSync(new URL("./ggs-cms-live.ts", here), path.join(app, "src/ggs-cms-live.ts"));
 // The same frame-driven scroller the team rows use (patch-team.mjs re-copies the identical file).
 fs.copyFileSync(new URL("./team-autoplay.ts", here), path.join(app, "src/ggs-team-autoplay.ts"));
 const file = path.join(app, "src/App.tsx");
@@ -28,7 +30,8 @@ s = s.replace(fnAnchor, `function HomeDiscounts() {
     window.addEventListener('focus', sync);
     return () => { window.clearInterval(timer); window.removeEventListener('focus', sync); };
   }, []);
-  const list = today ? activeDiscounts(ggsDiscounts as GgsDiscount[], today) : [];
+  const liveDiscounts = useGgsLive('diskon', ggsDiscounts as GgsDiscount[]);
+  const list = today ? activeDiscounts(liveDiscounts, today) : [];
   // The row scrolls by itself (owner request); deps re-arms it once the cards actually mount.
   const dealsRef = useRowAutoplay<HTMLElement>({ rowSelector: ".ggs-deals__row", deps: [list.length] });
   const scrollDeals = (dir: number) => {
@@ -85,7 +88,7 @@ s = s.replace(fnAnchor, `function HomeDiscounts() {
 }
 
 ${fnAnchor}`);
-s = s.replace("import { useQueryClient }", "import ggsDiscounts from './ggs-diskon.json';\nimport { activeDiscounts, discountEndLabel, discountIsPercent, discountPrice, discountOfferPrice, discountStudio, discountWaText, jakartaToday, type GgsDiscount } from './ggs-diskon';\nimport { ROW_AUTOPLAY_PAUSE_EVENT, useRowAutoplay } from './ggs-team-autoplay';\nimport { useQueryClient }");
+s = s.replace("import { useQueryClient }", "import ggsDiscounts from './ggs-diskon.json';\nimport { useGgsLive } from './ggs-cms-live';\nimport { activeDiscounts, discountEndLabel, discountIsPercent, discountPrice, discountOfferPrice, discountStudio, discountWaText, jakartaToday, type GgsDiscount } from './ggs-diskon';\nimport { ROW_AUTOPLAY_PAUSE_EVENT, useRowAutoplay } from './ggs-team-autoplay';\nimport { useQueryClient }");
 fs.writeFileSync(file, s);
 
 const css = path.join(app, "src/homepage.css");
