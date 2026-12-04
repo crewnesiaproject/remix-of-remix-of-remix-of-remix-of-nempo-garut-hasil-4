@@ -1,8 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { useSession, setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { ggsCmsSaveSchema } from "./ggs-cms";
-import { daftarHari, ggsSaleSchema, ggsSaleItemSchema, rentangHariJakarta, rentangPeriodeJakarta, totalPenjualan, type GgsSale } from "./ggs-kasir";
+import { ggsCmsSaveSchema, ggsDiscountListSchema } from "./ggs-cms";
+import { daftarHari, diskonUntukPenjualan, ggsSaleSchema, ggsSaleItemSchema, rentangHariJakarta, rentangPeriodeJakarta, totalPenjualan, type GgsSale } from "./ggs-kasir";
+import { jakartaToday } from "../../scripts/ggs-hair-studio/diskon";
+import bawaanDiskon from "../../scripts/ggs-hair-studio/diskon.json";
 
 async function sesiAdminGgs() {
   const { kunciSesiAdminGgs } = await import("./ggs-admin.server");
@@ -68,9 +70,17 @@ export const catatPenjualanGgs = createServerFn({ method: "POST" })
     await wajibAdmin();
     const total = totalPenjualan(data.items);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (data.discountId) {
+      const { data: row, error } = await supabaseAdmin.from("ggs_cms").select("data").eq("key", "diskon").maybeSingle();
+      if (error) throw new Error("Diskon belum bisa diperiksa. Coba lagi.");
+      const list = ggsDiscountListSchema.parse(row?.data ?? bawaanDiskon);
+      if (!diskonUntukPenjualan(list, data.discountId, data.studio, data.items, jakartaToday()))
+        throw new Error("Diskon tidak berlaku untuk studio, tanggal, atau item pesanan ini.");
+    }
     const { error } = await supabaseAdmin.from("ggs_sales").insert({
       studio: data.studio, customer: data.customer, staff_id: data.staffId, items: data.items, total,
       paid: data.payment === "tunai" ? data.paid : total, payment: data.payment, note: data.note,
+      discount_id: data.discountId ?? null,
     });
     if (error) throw new Error("Transaksi gagal disimpan. Coba lagi.");
     return { ok: true, total };
@@ -83,13 +93,13 @@ export const daftarPenjualanGgs = createServerFn({ method: "GET" })
     const { from, to } = rentangHariJakarta(data.date);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin.from("ggs_sales")
-      .select("id, created_at, studio, customer, staff_id, items, total, paid, payment, note")
+      .select("id, created_at, studio, customer, staff_id, items, total, paid, payment, note, discount_id")
       .gte("created_at", from).lt("created_at", to).order("created_at", { ascending: false }).limit(500);
     if (error) throw new Error("Transaksi belum bisa dimuat.");
     return (rows ?? []).map((r) => ({
       id: r.id, createdAt: r.created_at, studio: r.studio as GgsSale["studio"], customer: r.customer, staffId: r.staff_id,
       items: z.array(ggsSaleItemSchema).catch([]).parse(r.items), total: r.total, paid: r.paid,
-      payment: r.payment as GgsSale["payment"], note: r.note,
+      payment: r.payment as GgsSale["payment"], note: r.note, discountId: r.discount_id ?? "",
     }));
   });
 
@@ -116,14 +126,14 @@ export const rekapPenjualanGgs = createServerFn({ method: "GET" })
     const sales: GgsSale[] = [];
     for (let page = 0; page < 20; page += 1) {
       const { data: rows, error } = await supabaseAdmin.from("ggs_sales")
-        .select("id, created_at, studio, customer, staff_id, items, total, paid, payment, note")
+        .select("id, created_at, studio, customer, staff_id, items, total, paid, payment, note, discount_id")
         .gte("created_at", from).lt("created_at", to).order("created_at", { ascending: false }).order("id")
         .range(page * 1000, page * 1000 + 999);
       if (error) throw new Error("Transaksi belum bisa dimuat.");
       for (const r of rows ?? []) sales.push({
         id: r.id, createdAt: r.created_at, studio: r.studio as GgsSale["studio"], customer: r.customer, staffId: r.staff_id,
         items: z.array(ggsSaleItemSchema).catch([]).parse(r.items), total: r.total, paid: r.paid,
-        payment: r.payment as GgsSale["payment"], note: r.note,
+        payment: r.payment as GgsSale["payment"], note: r.note, discountId: r.discount_id ?? "",
       });
       if ((rows ?? []).length < 1000) break;
     }

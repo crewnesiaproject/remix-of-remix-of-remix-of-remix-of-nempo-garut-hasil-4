@@ -152,3 +152,4 @@
 - [x] Admin GGS: warna Cowok hitam, Cewek pink
 - [x] Admin GGS: kasir dilebarkan, dinamis di semua layar
 - [x] Admin GGS: dashboard transaksi (omzet, grafik, layanan terlaris, Cowok vs Cewek)
+- [x] Kaitkan pengambilan diskon ke admin CMS GGS agar bisa diklik dan tercatat

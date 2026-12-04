@@ -9,11 +9,11 @@ import { Input } from "@/components/ui/input";
 import CONTENT from "@/data/ggs-hair-studio-content.json";
 import { batalkanPenjualanGgs, catatPenjualanGgs, daftarPenjualanGgs } from "@/lib/ggs-admin.functions";
 import { kembalian, ringkasanPenjualan, rupiah, totalPenjualan, type GgsSale } from "@/lib/ggs-kasir";
-import { jakartaToday } from "../../scripts/ggs-hair-studio/diskon";
+import { activeDiscounts, discountDateAllowed, discountOfferPrice, discountPrice, jakartaToday, type GgsDiscount } from "../../scripts/ggs-hair-studio/diskon";
 import { TEAM_GROUPS } from "../../scripts/ggs-hair-studio/team-data";
 
 export type Studio = "pria" | "wanita";
-type Baris = { key: string; name: string; price: number; qty: number };
+type Baris = { key: string; name: string; price: number; qty: number; discountId?: string; discountMin?: number };
 type Bayar = GgsSale["payment"];
 
 const LAYANAN = CONTENT.services
@@ -28,7 +28,7 @@ const jam = (iso: string) => new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/
 const angka = (v: string) => Math.max(0, Math.round(Number(v) || 0));
 const kartu = "rounded-xl bg-white p-4";
 
-export function KasirGgs({ studio }: { studio: Studio }) {
+export function KasirGgs({ studio, diskon }: { studio: Studio; diskon: GgsDiscount[] }) {
   const qc = useQueryClient();
   const catat = useServerFn(catatPenjualanGgs);
   const daftar = useServerFn(daftarPenjualanGgs);
@@ -42,12 +42,14 @@ export function KasirGgs({ studio }: { studio: Studio }) {
   const [diterima, setDiterima] = useState("");
   const [lain, setLain] = useState({ name: "", price: "" });
   const [pesan, setPesan] = useState("");
-  const [tanggal, setTanggal] = useState(() => jakartaToday());
+  const today = jakartaToday();
+  const [tanggal, setTanggal] = useState(today);
 
   const baris = keranjang[studio];
   const total = totalPenjualan(baris);
   const uang = angka(diterima);
   const anggota = TEAM_GROUPS.find((g) => g.id === studio)?.members ?? [];
+  const diskonAktif = activeDiscounts(diskon, today).filter((d) => d.audience === studio && discountDateAllowed(d, today));
   const layanan = useMemo(() => LAYANAN.filter((s) => s.audience === studio), [studio]);
   const daftarKategori = useMemo(() => [...new Set(layanan.map((s) => s.category))], [layanan]);
   const kata = cari.trim().toLowerCase();
@@ -56,16 +58,28 @@ export function KasirGgs({ studio }: { studio: Studio }) {
   const ubahBaris = (fn: (cur: Baris[]) => Baris[]) => { setPesan(""); setKeranjang((k) => ({ ...k, [studio]: fn(k[studio]) })); };
   const tambah = (item: { key: string; name: string; price: number }) =>
     ubahBaris((cur) => (cur.some((b) => b.key === item.key) ? cur.map((b) => (b.key === item.key ? { ...b, qty: Math.min(99, b.qty + 1) } : b)) : [...cur, { ...item, qty: 1 }]));
+  const tambahDiskon = (d: GgsDiscount) => {
+    const item: Baris = {
+      key: `diskon-${d.id}`, name: d.title, price: d.promoPrice, qty: 1, discountId: d.id,
+      ...(d.priceFrom ? { discountMin: d.promoPrice } : {}),
+    };
+    ubahBaris((cur) => [item, ...cur.filter((b) => !b.discountId)]);
+    setPesan(`Diskon ${d.title} dipakai di pesanan.`);
+  };
 
   const q = useQuery({ queryKey: ["ggs-sales", tanggal], queryFn: () => daftar({ data: { date: tanggal } }), refetchInterval: 30000 });
   const penjualan = (q.data ?? []).filter((s) => s.studio === studio);
   const ringkas = ringkasanPenjualan(penjualan);
 
   const simpan = useMutation({
-    mutationFn: () => catat({ data: {
-      studio, customer: pelanggan, staffId: staf[studio], payment: bayar, paid: bayar === "tunai" ? uang : total, note: "",
-      items: baris.map(({ name, price, qty }) => ({ name, price, qty })),
-    } }),
+    mutationFn: () => {
+      const discountId = baris.find((b) => b.discountId)?.discountId;
+      return catat({ data: {
+        studio, customer: pelanggan, staffId: staf[studio], payment: bayar, paid: bayar === "tunai" ? uang : total, note: "",
+        ...(discountId ? { discountId } : {}),
+        items: baris.map(({ name, price, qty }) => ({ name, price, qty })),
+      } });
+    },
     onSuccess: (r) => {
       setPesan(`Transaksi ${rupiah(r.total)} tersimpan.${bayar === "tunai" && uang > r.total ? ` Kembalian ${rupiah(kembalian(r.total, uang))}.` : ""}`);
       setKeranjang((k) => ({ ...k, [studio]: [] })); setPelanggan(""); setDiterima("");
@@ -99,6 +113,29 @@ export function KasirGgs({ studio }: { studio: Studio }) {
               );
             })}
           </div>
+          {!!diskonAktif.length && (
+            <div className="mt-4" data-testid="kasir-diskon">
+              <div className="flex flex-wrap items-baseline justify-between gap-1">
+                <h2 className="text-sm font-semibold">Diskon aktif</h2>
+                <p className="text-xs text-[#8a7b6c]">Klik untuk memakai di pesanan</p>
+              </div>
+              <div className="mt-2 flex gap-2 overflow-x-auto pb-2">
+                {diskonAktif.map((d) => (
+                  <button key={d.id} type="button" onClick={() => tambahDiskon(d)} data-testid={`kasir-diskon-${d.id}`}
+                    aria-pressed={baris.some((b) => b.discountId === d.id)}
+                    className="min-w-56 shrink-0 rounded-xl border border-(--ggs-aksen) bg-(--ggs-aksen-lembut) p-3 text-left">
+                    <span className="block text-xs font-bold text-(--ggs-aksen)">{d.label}</span>
+                    <span className="mt-0.5 block text-sm font-semibold">{d.title}</span>
+                    <span className="mt-1 flex items-baseline gap-2">
+                      <span className="font-bold text-(--ggs-aksen)">{discountOfferPrice(d)}</span>
+                      {d.normalPrice && <span className="text-xs line-through opacity-60">{discountPrice(d.normalPrice)}</span>}
+                    </span>
+                    <span className="mt-1 block text-xs text-[#6b5a4a]">Dipakai {penjualan.filter((s) => s.discountId === d.id).length}× hari ini</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="mt-3 grid max-h-[480px] grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-2 overflow-y-auto pr-1 lg:max-h-[max(480px,calc(100dvh-21rem))]" data-testid="kasir-layanan">
             {tampil.map((s) => (
               <button key={s.key} type="button" onClick={() => tambah(s)} data-testid={`kasir-layanan-${s.key}`}
@@ -117,15 +154,16 @@ export function KasirGgs({ studio }: { studio: Studio }) {
           <ul className="mt-3 space-y-3">
             {baris.map((b) => (
               <li key={b.key} className="border-b border-[#f1e6d8] pb-3">
-                <p className="text-sm font-semibold">{b.name}</p>
+                <p className="text-sm font-semibold">{b.name} {b.discountId && <span className="ml-1 rounded-full bg-(--ggs-aksen-lembut) px-2 py-0.5 text-xs text-(--ggs-aksen)">Diskon</span>}</p>
                 <div className="mt-1.5 flex items-center gap-2">
-                  <Input type="number" min={0} value={b.price || ""} aria-label={`Harga ${b.name}`}
-                    onChange={(e) => ubahBaris((cur) => cur.map((x) => (x.key === b.key ? { ...x, price: angka(e.target.value) } : x)))} className="h-9 min-w-0 flex-1" />
-                  <button type="button" aria-label={`Kurangi ${b.name}`} className="grid size-8 shrink-0 place-items-center rounded-full border border-[#d8c9b8]"
-                    onClick={() => ubahBaris((cur) => cur.flatMap((x) => (x.key !== b.key ? [x] : x.qty > 1 ? [{ ...x, qty: x.qty - 1 }] : [])))}><Minus className="size-3.5" /></button>
+                  <Input type="number" min={b.discountMin ?? 0} value={b.price || ""} aria-label={`Harga ${b.name}`}
+                    disabled={!!b.discountId && b.discountMin === undefined}
+                    onChange={(e) => ubahBaris((cur) => cur.map((x) => (x.key === b.key ? { ...x, price: Math.max(x.discountMin ?? 0, angka(e.target.value)) } : x)))} className="h-9 min-w-0 flex-1" />
+                  {!b.discountId && <button type="button" aria-label={`Kurangi ${b.name}`} className="grid size-8 shrink-0 place-items-center rounded-full border border-[#d8c9b8]"
+                    onClick={() => ubahBaris((cur) => cur.flatMap((x) => (x.key !== b.key ? [x] : x.qty > 1 ? [{ ...x, qty: x.qty - 1 }] : [])))}><Minus className="size-3.5" /></button>}
                   <span className="w-5 text-center text-sm font-semibold">{b.qty}</span>
-                  <button type="button" aria-label={`Tambah ${b.name}`} className="grid size-8 shrink-0 place-items-center rounded-full border border-[#d8c9b8]"
-                    onClick={() => ubahBaris((cur) => cur.map((x) => (x.key === b.key ? { ...x, qty: Math.min(99, x.qty + 1) } : x)))}><Plus className="size-3.5" /></button>
+                  {!b.discountId && <button type="button" aria-label={`Tambah ${b.name}`} className="grid size-8 shrink-0 place-items-center rounded-full border border-[#d8c9b8]"
+                    onClick={() => ubahBaris((cur) => cur.map((x) => (x.key === b.key ? { ...x, qty: Math.min(99, x.qty + 1) } : x)))}><Plus className="size-3.5" /></button>}
                   <button type="button" aria-label={`Hapus ${b.name}`} className="grid size-8 shrink-0 place-items-center text-red-700"
                     onClick={() => ubahBaris((cur) => cur.filter((x) => x.key !== b.key))}><Trash2 className="size-4" /></button>
                 </div>
@@ -192,7 +230,7 @@ export function KasirGgs({ studio }: { studio: Studio }) {
                 <p className="truncate text-xs text-[#6b5a4a]">{s.items.map((i) => `${i.name}${i.qty > 1 ? ` ×${i.qty}` : ""}`).join(", ")}</p>
               </div>
               <div className="flex shrink-0 items-center gap-3">
-                <div className="text-right"><p className="text-sm font-bold">{rupiah(s.total)}</p><p className="text-xs uppercase text-[#8a7b6c]">{s.payment}</p></div>
+                <div className="text-right"><p className="text-sm font-bold">{rupiah(s.total)}</p><p className="text-xs uppercase text-[#8a7b6c]">{s.payment}{s.discountId ? " · Diskon" : ""}</p></div>
                 <button type="button" aria-label={`Batalkan transaksi ${jam(s.createdAt)}`} disabled={hapus.isPending} className="grid size-8 place-items-center text-red-700"
                   onClick={() => { if (window.confirm("Batalkan transaksi ini?")) hapus.mutate(s.id); }}><Trash2 className="size-4" /></button>
               </div>

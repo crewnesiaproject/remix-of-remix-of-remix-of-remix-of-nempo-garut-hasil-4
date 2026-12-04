@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dashboardPenjualan, ggsSaleSchema, kembalian, periodeDashboard, rentangHariJakarta, ringkasanPenjualan, totalPenjualan, type GgsSale } from "./ggs-kasir";
+import { dashboardPenjualan, diskonUntukPenjualan, ggsSaleSchema, kembalian, periodeDashboard, rentangHariJakarta, ringkasanPenjualan, totalPenjualan, type GgsSale } from "./ggs-kasir";
 
 const sale = { studio: "pria" as const, customer: "", staffId: "barber-1", note: "", items: [{ name: "Potong", price: 25000, qty: 2 }, { name: "Cuci", price: 10000, qty: 1 }] };
 
@@ -24,6 +24,28 @@ describe("GGS cashier", () => {
   });
   it("covers the whole Garut day", () => {
     expect(rentangHariJakarta("2026-12-05")).toEqual({ from: "2026-12-04T17:00:00.000Z", to: "2026-12-05T17:00:00.000Z" });
+  });
+});
+
+describe("GGS cashier discounts", () => {
+  const promo = {
+    id: "desember-creambath-reflexy", audience: "wanita" as const, title: "Creambath + Pijat Reflexy Kaki",
+    label: "MALAM MINGGU", normalPrice: 175000, promoPrice: 150000, terms: "Setiap Sabtu malam",
+    start: "2026-12-04", end: "2026-12-31", weekdays: [6],
+  };
+  const item = { name: promo.title, price: 150000, qty: 1 };
+  it("applies the Rp150.000 Saturday-night package to a matching Beauty sale", () => {
+    expect(diskonUntukPenjualan([promo], promo.id, "wanita", [item], "2026-12-05")?.promoPrice).toBe(150000);
+  });
+  it("refuses the wrong studio, a non-Saturday, or the normal price", () => {
+    expect(diskonUntukPenjualan([promo], promo.id, "pria", [item], "2026-12-05")).toBeUndefined();
+    expect(diskonUntukPenjualan([promo], promo.id, "wanita", [item], "2026-12-04")).toBeUndefined();
+    expect(diskonUntukPenjualan([promo], promo.id, "wanita", [{ ...item, price: 175000 }], "2026-12-05")).toBeUndefined();
+  });
+  it("allows a higher actual price only for a from-price discount", () => {
+    const mulai = { ...promo, id: "desember-creambath", title: "Creambath", promoPrice: 80000, priceFrom: true, weekdays: [] };
+    expect(diskonUntukPenjualan([mulai], mulai.id, "wanita", [{ name: "Creambath", price: 100000, qty: 1 }], "2026-12-05")?.id).toBe(mulai.id);
+    expect(diskonUntukPenjualan([mulai], mulai.id, "wanita", [{ name: "Creambath", price: 70000, qty: 1 }], "2026-12-05")).toBeUndefined();
   });
 });
 

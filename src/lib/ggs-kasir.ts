@@ -1,5 +1,6 @@
 // Browser-safe shapes and sums for the GGS cashier (admin CMS, menu "Kasir").
 import { z } from "zod";
+import { discountDateAllowed, type GgsDiscount } from "../../scripts/ggs-hair-studio/diskon";
 
 export const ggsSaleItemSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -15,6 +16,7 @@ export const ggsSaleSchema = z.object({
   items: z.array(ggsSaleItemSchema).min(1).max(50),
   payment: z.enum(["tunai", "qris", "transfer"]),
   paid: z.number().int().min(0).max(1_000_000_000),
+  discountId: z.string().trim().min(1).max(60).optional(),
   note: z.string().trim().max(200),
 }).refine((s) => s.payment !== "tunai" || s.paid >= totalPenjualan(s.items), { message: "Uang diterima kurang dari total." });
 export type GgsSaleInput = z.infer<typeof ggsSaleSchema>;
@@ -22,6 +24,7 @@ export type GgsSaleInput = z.infer<typeof ggsSaleSchema>;
 export type GgsSale = {
   id: string; createdAt: string; studio: "pria" | "wanita"; customer: string; staffId: string;
   items: GgsSaleItem[]; total: number; paid: number; payment: "tunai" | "qris" | "transfer"; note: string;
+  discountId?: string;
 };
 
 /** Price times quantity, added up over the whole cart. */
@@ -30,6 +33,17 @@ export const totalPenjualan = (items: { price: number; qty: number }[]) =>
 
 /** Change to hand back; never negative. */
 export const kembalian = (total: number, paid: number) => Math.max(0, paid - total);
+
+/** A cashier may attach one running discount to its matching promo item. */
+export function diskonUntukPenjualan(
+  list: GgsDiscount[], id: string, studio: GgsSale["studio"], items: GgsSaleItem[], today: string,
+) {
+  const d = list.find((item) => item.id === id);
+  if (!d || d.audience !== studio || !discountDateAllowed(d, today)) return undefined;
+  const cocok = items.some((i) => i.name === d.title && i.qty === 1 &&
+    (i.price === d.promoPrice || (d.priceFrom === true && i.price >= d.promoPrice)));
+  return cocok ? d : undefined;
+}
 
 /** The day's takings: count, total, and total per payment method. */
 export function ringkasanPenjualan(sales: { total: number; payment: GgsSale["payment"] }[]) {

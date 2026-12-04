@@ -96,6 +96,7 @@ function EditorGgs() {
   const q = useQuery({ queryKey: ["ggs-cms"], queryFn: () => muat() });
   async function logout() { await keluar(); await router.invalidate(); }
   const row = (key: string) => q.data?.find((r) => r.key === key);
+  const diskon = row("diskon") ? (JSON.parse(row("diskon")!.data) as Diskon[]) : (bawaanDiskon as Diskon[]);
   const aktif = MENU.find((m) => m.id === tab) ?? MENU[0];
   const item = "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium transition-colors";
   return (
@@ -168,10 +169,10 @@ function EditorGgs() {
               </button>
             ))}
           </div>
-          {tab === "kasir" ? <KasirGgs studio={studio} /> : q.isLoading ? <p>Memuat…</p> : q.isError ? <p role="alert">Data belum bisa dimuat. Muat ulang halaman.</p> : tab === "jadwal" ? (
+          {tab === "kasir" ? <KasirGgs studio={studio} diskon={diskon} /> : q.isLoading ? <p>Memuat…</p> : q.isError ? <p role="alert">Data belum bisa dimuat. Muat ulang halaman.</p> : tab === "jadwal" ? (
             <EditorJadwal studio={studio} awal={row("jadwal") ? (JSON.parse(row("jadwal")!.data) as Jadwal) : (bawaanJadwal as Jadwal)} />
           ) : (
-            <EditorDiskon studio={studio} awal={row("diskon") ? (JSON.parse(row("diskon")!.data) as Diskon[]) : (bawaanDiskon as Diskon[])} />
+            <EditorDiskon studio={studio} awal={diskon} />
           )}
           </>}
         </div>
