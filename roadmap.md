@@ -120,3 +120,4 @@
 - [x] Pulihkan konten bawaan situs ke database baru (banner, mitra, portofolio, agenda, harga tim, pengaturan lembar kerja, daftar izin admin)
 - [x] Pulihkan aturan otomatis pemberi hak admin saat email petugas dikonfirmasi
 - [x] Uji masuk Nempo Admin (nempoadmin) dan Nempo Team dari layar masuk
+- [x] Masukkan isi bawaan situs (site-content-seed)
