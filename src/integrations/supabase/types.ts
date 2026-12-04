@@ -444,6 +444,25 @@ export type Database = {
         }
         Relationships: []
       }
+      ggs_cms: {
+        Row: {
+          data: NonNullable<Json>
+          key: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          data: NonNullable<Json>
+          key: string
+          updated_at?: string
+        }
+        Update: {
+          data?: NonNullable<Json>
+          key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       influencers: {
         Row: {
           active: boolean | null

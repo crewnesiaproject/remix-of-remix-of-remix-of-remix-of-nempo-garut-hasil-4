@@ -1,0 +1,246 @@
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState, type FormEvent } from "react";
+import { LockKeyhole, LogOut, Plus, Trash2, Save, ExternalLink } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { statusAdminGgs, masukAdminGgs, keluarAdminGgs, muatCmsGgs, simpanCmsGgs } from "@/lib/ggs-admin.functions";
+import bawaanJadwal from "../../scripts/ggs-hair-studio/jadwal.json";
+import bawaanDiskon from "../../scripts/ggs-hair-studio/diskon.json";
+import { TEAM_GROUPS } from "../../scripts/ggs-hair-studio/team-data";
+
+type Staf = { id: string; weekdays: number[]; from: string; to: string; off?: string[]; busy?: string[] };
+type Jadwal = { stepMinutes: number; staff: Staf[] };
+type Diskon = {
+  id: string; audience: "pria" | "wanita"; title: string; label: string; normalPrice?: number; promoPrice: number;
+  terms: string; start: string; end: string; priceFrom?: boolean; weekdays?: number[];
+};
+
+const HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+
+export const Route = createFileRoute("/ggs-admin")({
+  loader: () => statusAdminGgs(),
+  head: () => ({ meta: [{ title: "Admin CMS GGS" }, { name: "robots", content: "noindex, nofollow" }] }),
+  component: AdminGgs,
+});
+
+function AdminGgs() {
+  const { unlocked } = Route.useLoaderData();
+  return unlocked ? <EditorGgs /> : <MasukGgs />;
+}
+
+function MasukGgs() {
+  const router = useRouter();
+  const masuk = useServerFn(masukAdminGgs);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const value = new FormData(e.currentTarget).get("password");
+    if (typeof value !== "string" || busy) return;
+    setBusy(true); setError("");
+    try {
+      const r = await masuk({ data: { password: value } });
+      if (r.ok) await router.invalidate(); else setError("Password salah. Coba lagi.");
+    } catch { setError("Belum bisa masuk. Coba lagi sebentar."); } finally { setBusy(false); }
+  }
+  return (
+    <main className="flex min-h-dvh items-center justify-center bg-[#f6efe6] px-6 py-12 text-[#2b2118]">
+      <form onSubmit={submit} className="w-full max-w-sm space-y-6 rounded-2xl bg-white p-8 shadow-sm">
+        <LockKeyhole className="size-9 text-[#8a5a2b]" aria-hidden="true" />
+        <div>
+          <h1 className="text-2xl font-semibold">Admin CMS GGS</h1>
+          <p className="mt-1 text-sm text-[#6b5a4a]">Ubah jadwal karyawan dan diskon GGS Hair Studio.</p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="ggs-password">Password</Label>
+          <Input id="ggs-password" name="password" type="password" inputMode="numeric" autoComplete="current-password" required maxLength={128} className="h-12 text-base" />
+        </div>
+        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+        <Button type="submit" disabled={busy} className="h-12 w-full">{busy ? "Memeriksa…" : "Masuk"}</Button>
+      </form>
+    </main>
+  );
+}
+
+function EditorGgs() {
+  const router = useRouter();
+  const muat = useServerFn(muatCmsGgs);
+  const keluar = useServerFn(keluarAdminGgs);
+  const [tab, setTab] = useState<"jadwal" | "diskon">("jadwal");
+  const q = useQuery({ queryKey: ["ggs-cms"], queryFn: () => muat() });
+  async function logout() { await keluar(); await router.invalidate(); }
+  const row = (key: string) => q.data?.find((r) => r.key === key);
+  return (
+    <main className="min-h-dvh bg-[#f6efe6] px-4 py-6 text-[#2b2118] sm:px-8">
+      <div className="mx-auto max-w-4xl">
+        <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold">Admin CMS GGS</h1>
+          <div className="flex gap-2">
+            <Button asChild variant="outline" size="sm"><a href="/ggs-hair-studio/" target="_blank" rel="noreferrer">Lihat web <ExternalLink /></a></Button>
+            <Button variant="outline" size="sm" onClick={logout}>Keluar <LogOut /></Button>
+          </div>
+        </header>
+        <div className="mb-5 inline-flex rounded-full bg-white p-1" role="tablist">
+          {(["jadwal", "diskon"] as const).map((t) => (
+            <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
+              className={`rounded-full px-5 py-2 text-sm font-semibold ${tab === t ? "bg-[#2b2118] text-white" : "text-[#6b5a4a]"}`}>
+              {t === "jadwal" ? "Jadwal karyawan" : "Diskon"}
+            </button>
+          ))}
+        </div>
+        {q.isLoading ? <p>Memuat…</p> : q.isError ? <p role="alert">Data belum bisa dimuat. Muat ulang halaman.</p> : tab === "jadwal" ? (
+          <EditorJadwal awal={row("jadwal") ? (JSON.parse(row("jadwal")!.data) as Jadwal) : (bawaanJadwal as Jadwal)} />
+        ) : (
+          <EditorDiskon awal={row("diskon") ? (JSON.parse(row("diskon")!.data) as Diskon[]) : (bawaanDiskon as Diskon[])} />
+        )}
+      </div>
+    </main>
+  );
+}
+
+function useSimpan() {
+  const simpan = useServerFn(simpanCmsGgs);
+  const qc = useQueryClient();
+  const [pesan, setPesan] = useState("");
+  const m = useMutation({
+    mutationFn: (input: Parameters<typeof simpan>[0]["data"]) => simpan({ data: input }),
+    onSuccess: () => { setPesan("Tersimpan. Web GGS memakai data baru dalam ±1 menit."); void qc.invalidateQueries({ queryKey: ["ggs-cms"] }); },
+    onError: (e) => setPesan(e instanceof Error ? e.message : "Gagal menyimpan."),
+  });
+  return { m, pesan, setPesan };
+}
+
+function TombolSimpan({ s, onClick }: { s: ReturnType<typeof useSimpan>; onClick: () => void }) {
+  return (
+    <div className="sticky bottom-0 mt-6 flex flex-wrap items-center gap-3 rounded-xl bg-white/95 p-3 shadow">
+      <Button onClick={onClick} disabled={s.m.isPending}><Save />{s.m.isPending ? "Menyimpan…" : "Simpan perubahan"}</Button>
+      {s.pesan && <p role="status" className="text-sm">{s.pesan}</p>}
+    </div>
+  );
+}
+
+function EditorJadwal({ awal }: { awal: Jadwal }) {
+  const [j, setJ] = useState<Jadwal>(awal);
+  const s = useSimpan();
+  const [libur, setLibur] = useState<Record<string, string>>({});
+  const staf = (id: string): Staf => j.staff.find((x) => x.id === id) ?? { id, weekdays: [], from: "10:00", to: "20:00" };
+  const ubah = (id: string, patch: Partial<Staf>) => {
+    s.setPesan("");
+    setJ((cur) => {
+      const ada = cur.staff.some((x) => x.id === id);
+      const list = ada ? cur.staff.map((x) => (x.id === id ? { ...x, ...patch } : x)) : [...cur.staff, { ...staf(id), ...patch }];
+      return { ...cur, staff: list };
+    });
+  };
+  return (
+    <section>
+      <p className="mb-4 text-sm text-[#6b5a4a]">Centang hari masuk tiap karyawan, isi jam kerja, dan tambahkan tanggal libur khusus (cuti, sakit, hari besar).</p>
+      {TEAM_GROUPS.map((g) => (
+        <div key={g.id} className="mb-6">
+          <h2 className="mb-2 text-lg font-semibold">{g.label}</h2>
+          <div className="space-y-3">
+            {g.members.map((m) => {
+              const st = staf(m.id);
+              return (
+                <div key={m.id} className="rounded-xl bg-white p-4" data-testid={`admin-staf-${m.id}`}>
+                  <p className="font-semibold">{m.name ?? m.role} <span className="font-normal text-[#6b5a4a]">· {m.role}</span></p>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {HARI.map((h, i) => {
+                      const on = st.weekdays.includes(i);
+                      return (
+                        <button key={h} type="button" aria-pressed={on}
+                          onClick={() => ubah(m.id, { weekdays: on ? st.weekdays.filter((d) => d !== i) : [...st.weekdays, i].sort() })}
+                          className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${on ? "border-[#2f7a4d] bg-[#2f7a4d] text-white" : "border-[#d8c9b8] text-[#8a7b6c]"}`}>
+                          {h}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-end gap-3">
+                    <label className="text-sm">Mulai<Input type="time" value={st.from} onChange={(e) => ubah(m.id, { from: e.target.value })} className="mt-1 w-32" /></label>
+                    <label className="text-sm">Selesai<Input type="time" value={st.to} onChange={(e) => ubah(m.id, { to: e.target.value })} className="mt-1 w-32" /></label>
+                    <label className="text-sm">Libur tanggal<Input type="date" value={libur[m.id] ?? ""} onChange={(e) => setLibur({ ...libur, [m.id]: e.target.value })} className="mt-1 w-44" /></label>
+                    <Button type="button" variant="outline" size="sm" disabled={!libur[m.id]}
+                      onClick={() => { const d = libur[m.id]; if (d && !(st.off ?? []).includes(d)) ubah(m.id, { off: [...(st.off ?? []), d].sort() }); setLibur({ ...libur, [m.id]: "" }); }}>
+                      <Plus />Tambah libur
+                    </Button>
+                  </div>
+                  {!!st.off?.length && (
+                    <ul className="mt-3 flex flex-wrap gap-2">
+                      {st.off.map((d) => (
+                        <li key={d} className="flex items-center gap-1 rounded-full bg-[#f1e6d8] px-3 py-1 text-sm">
+                          Libur {d}
+                          <button type="button" aria-label={`Hapus libur ${d}`} onClick={() => ubah(m.id, { off: st.off!.filter((x) => x !== d) })}><Trash2 className="size-3.5" /></button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+      <TombolSimpan s={s} onClick={() => s.m.mutate({ key: "jadwal", data: j })} />
+    </section>
+  );
+}
+
+const diskonBaru = (): Diskon => {
+  const today = new Date().toISOString().slice(0, 10);
+  return { id: `diskon-${Date.now()}`, audience: "wanita", title: "", label: "PROMO", promoPrice: 0, terms: "", start: today, end: today };
+};
+
+function EditorDiskon({ awal }: { awal: Diskon[] }) {
+  const [list, setList] = useState<Diskon[]>(awal);
+  const s = useSimpan();
+  const ubah = (i: number, patch: Partial<Diskon>) => { s.setPesan(""); setList((cur) => cur.map((d, k) => (k === i ? { ...d, ...patch } : d))); };
+  const angka = (v: string) => (v === "" ? undefined : Math.max(0, Math.round(Number(v))));
+  return (
+    <section>
+      <p className="mb-4 text-sm text-[#6b5a4a]">Diskon tampil otomatis di web dari tanggal mulai sampai tanggal selesai.</p>
+      <div className="space-y-3">
+        {list.map((d, i) => (
+          <div key={d.id} className="rounded-xl bg-white p-4" data-testid={`admin-diskon-${i}`}>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="text-sm sm:col-span-2">Nama promo<Input value={d.title} maxLength={80} onChange={(e) => ubah(i, { title: e.target.value })} className="mt-1" /></label>
+              <label className="text-sm">Studio
+                <select value={d.audience} onChange={(e) => ubah(i, { audience: e.target.value as Diskon["audience"] })} className="mt-1 h-9 w-full rounded-md border px-2">
+                  <option value="wanita">GGS Beauty</option><option value="pria">GGS Barber</option>
+                </select>
+              </label>
+              <label className="text-sm">Label (mis. PROMO / 20%)<Input value={d.label} maxLength={20} onChange={(e) => ubah(i, { label: e.target.value })} className="mt-1" /></label>
+              <label className="text-sm">Harga normal (opsional)<Input type="number" min={0} value={d.normalPrice ?? ""} onChange={(e) => ubah(i, { normalPrice: angka(e.target.value) })} className="mt-1" /></label>
+              <label className="text-sm">Harga promo<Input type="number" min={0} value={d.promoPrice || ""} onChange={(e) => ubah(i, { promoPrice: angka(e.target.value) ?? 0 })} className="mt-1" /></label>
+              <label className="text-sm">Mulai<Input type="date" value={d.start} onChange={(e) => ubah(i, { start: e.target.value })} className="mt-1" /></label>
+              <label className="text-sm">Selesai<Input type="date" value={d.end} onChange={(e) => ubah(i, { end: e.target.value })} className="mt-1" /></label>
+              <label className="text-sm sm:col-span-2">Keterangan<Input value={d.terms} maxLength={200} onChange={(e) => ubah(i, { terms: e.target.value })} className="mt-1" /></label>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-sm">Hanya hari:</span>
+              {HARI.map((h, k) => {
+                const on = d.weekdays?.includes(k) ?? false;
+                return (
+                  <button key={h} type="button" aria-pressed={on}
+                    onClick={() => { const w = on ? (d.weekdays ?? []).filter((x) => x !== k) : [...(d.weekdays ?? []), k].sort(); ubah(i, { weekdays: w.length ? w : undefined }); }}
+                    className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${on ? "border-[#8a5a2b] bg-[#8a5a2b] text-white" : "border-[#d8c9b8] text-[#8a7b6c]"}`}>{h}</button>
+                );
+              })}
+              <span className="text-xs text-[#8a7b6c]">(kosong = setiap hari)</span>
+              <Button type="button" variant="ghost" size="sm" className="ml-auto text-red-700" onClick={() => setList(list.filter((_, k) => k !== i))}><Trash2 />Hapus</Button>
+            </div>
+          </div>
+        ))}
+      </div>
+      <Button type="button" variant="outline" className="mt-4" onClick={() => setList([diskonBaru(), ...list])}><Plus />Tambah diskon</Button>
+      <TombolSimpan s={s} onClick={() => {
+        const kosong = list.find((d) => !d.title.trim() || d.promoPrice <= 0 || d.end < d.start);
+        if (kosong) { s.setPesan("Lengkapi nama, harga promo, dan tanggal setiap diskon."); return; }
+        s.m.mutate({ key: "diskon", data: list });
+      }} />
+    </section>
+  );
+}

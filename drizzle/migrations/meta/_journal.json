@@ -8,6 +8,13 @@
       "when": 1796402771632,
       "tag": "0000_restrict_public_reads_active",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796403129503,
+      "tag": "0001_ggs_cms",
+      "breakpoints": true
     }
   ]
 }
