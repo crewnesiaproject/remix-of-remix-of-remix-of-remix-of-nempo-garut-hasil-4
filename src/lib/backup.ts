@@ -43,6 +43,7 @@ export const BACKUP_TABLES = [
   "transportasi",
   "vouchers",
   "wisata",
+  "ggs_cms",
   "yearbook_photo_submissions",
 ] as const satisfies readonly TableName[];
 

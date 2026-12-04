@@ -6,6 +6,7 @@ import { LockKeyhole, LogOut, Plus, Trash2, Save, ExternalLink } from "lucide-re
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { GgsCmsSave } from "@/lib/ggs-cms";
 import { statusAdminGgs, masukAdminGgs, keluarAdminGgs, muatCmsGgs, simpanCmsGgs } from "@/lib/ggs-admin.functions";
 import bawaanJadwal from "../../scripts/ggs-hair-studio/jadwal.json";
 import bawaanDiskon from "../../scripts/ggs-hair-studio/diskon.json";
@@ -106,7 +107,7 @@ function useSimpan() {
   const qc = useQueryClient();
   const [pesan, setPesan] = useState("");
   const m = useMutation({
-    mutationFn: (input: Parameters<typeof simpan>[0]["data"]) => simpan({ data: input }),
+    mutationFn: (input: GgsCmsSave) => simpan({ data: input }),
     onSuccess: () => { setPesan("Tersimpan. Web GGS memakai data baru dalam ±1 menit."); void qc.invalidateQueries({ queryKey: ["ggs-cms"] }); },
     onError: (e) => setPesan(e instanceof Error ? e.message : "Gagal menyimpan."),
   });
